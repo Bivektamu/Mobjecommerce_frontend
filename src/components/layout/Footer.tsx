@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import Logo from '../ui/Logo'
-import GithubIcon from '../ui/GithubIcon'
-import InstagramIcon from '../ui/InstagramIcon'
-import YoutubeIcon from '../ui/YoutubeIcon'
+// import GithubIcon from '../ui/GithubIcon'
+// import InstagramIcon from '../ui/InstagramIcon'
+// import YoutubeIcon from '../ui/YoutubeIcon'
 import CustomNavLink from '../CustomNavLink'
 
 const Footer = () => {
@@ -13,11 +13,11 @@ const Footer = () => {
           <div className="flex flex-col gap-8 ">
             <Logo />
 
-            <div className="flex gap-4">
+            {/* <div className="flex gap-4">
               <Link className='pointer-events-none' to=''><GithubIcon /></Link>
               <Link className='pointer-events-none' to=''><InstagramIcon /></Link>
               <Link className='pointer-events-none' to=''><YoutubeIcon /></Link>
-            </div>
+            </div> */}
           </div>
 
           <div className="flex justify-center gap-8 md:gap-16">

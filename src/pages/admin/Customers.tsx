@@ -32,6 +32,7 @@ const Customers = () => {
     if (loading)
         return <ProgressLoader />
 
+
     return (
 
         <div className='bg-white rounded-lg'>

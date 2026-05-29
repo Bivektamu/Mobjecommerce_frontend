@@ -24,6 +24,7 @@ const UserTile = ({ user, refetchUsers }: Props) => {
     // const [actionId, setActionId] = useState('')
     const { avatar, setAvatarEmail } = useAvatar()
     const [showModal, setShowModal] = useState(false)
+    const [userAddress, setUserAddress] = useState('Not Available')
 
     useEffect(() => {
 
@@ -31,6 +32,16 @@ const UserTile = ({ user, refetchUsers }: Props) => {
             setAvatarEmail(user.email)
         }
     }, [user.email])
+
+    console.log(user.address)
+
+    useEffect(()=> {
+        if(user.address.length > 0) {
+            const defaultAddress = user.address.find(add=>add.setAsDefault)
+            setUserAddress(` ${defaultAddress?.building?defaultAddress.building+',':''} ${defaultAddress?.street}, ${defaultAddress?.city}, ${defaultAddress?.state.toUpperCase()}, ${defaultAddress?.postcode} `)
+        }
+
+    }, [user.address])
 
     /*
     const updateStatus = (e: MouseEvent<HTMLButtonElement>) => {
@@ -123,11 +134,7 @@ const UserTile = ({ user, refetchUsers }: Props) => {
                     <span className="font-semibold text-slate-500 text-xs md:text-sm block lg:hidden">
                         Shipping Address
                     </span>
-                    <span className='text-xs md:text-sm text-slate-500 capitalize col-span-2 break-normal'>
-                        {
-                            user.address.street ? `${user.address.street}, ${user.address.city}, ${user.address.city}, ${user.address.state.toUpperCase()}, ${user.address.postcode} ` : 'Not Available'
-                        }
-                    </span>
+                    <span className='text-xs md:text-sm text-slate-500 capitalize col-span-2 break-normal'>{userAddress}</span>
                 </div>
 
 

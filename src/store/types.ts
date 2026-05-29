@@ -18,7 +18,7 @@ export interface User {
     lastName: string,
     email: string,
     registeredDate: Date,
-    address: Address,
+    address: Address[],
     isActive: boolean,
     isVerified: boolean
 }

@@ -50,7 +50,8 @@ const Search = ({ data }: Props) => {
                 className='text-black py-2 px-4 rounded cursor-pointer border-slate-400 border-[1px] text-sm text-left outline-none pl-10' value={text}
                 onChange={changeHandler}
                 placeholder='Search products' />
-            {filteredDataList.length > 0 &&
+            {
+                filteredDataList.length > 0 &&
                 <div className={`absolute top-10 left-0 bg-white w-full rounded shadow-md z-20 ${isFocus ? '' : 'hidden'}`}>
                     {filteredDataList.map((item) => (
                         <Link to={`/collections/${item.slug}`} key={item.id} className='p-2 hover:bg-cultured cursor-pointer text-sm block'>
@@ -58,6 +59,10 @@ const Search = ({ data }: Props) => {
                         </Link>
                     ))}
                 </div>
+            }
+            {
+
+                text && filteredDataList.length < 1 && <p className='absolute top-10 left-0 bg-white w-full rounded shadow-md z-20 p-2 text-sm'>No found result</p>
             }
 
         </div>
