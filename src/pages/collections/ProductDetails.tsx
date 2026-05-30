@@ -10,7 +10,7 @@ import GridLoader from '../../components/ui/GridLoader'
 import AddToCartForm from '../../components/forms/AddToCartForm'
 import DetailsReviewsTab from '../../components/product/DetailsReviewsTab'
 import TextLoader from '../../components/ui/TextLoader'
-import ButtonLoader from '../../components/ui/ButtonLoader'
+import ButtonSkeleton from '../../components/ui/ButtonSkeleton'
 import SquareLoader from '../../components/ui/SquareLoader'
 import ProductCard from '../../components/ui/ProductCard'
 import { getAverageRating } from '../../utils/helpers'
@@ -116,7 +116,7 @@ const ProductComponent = () => {
                 }
 
                 {
-                  !productItem ? <ButtonLoader /> :
+                  !productItem ? <ButtonSkeleton /> :
                     <p className="border-2 border-cultured text-slate-600 font-medium flex items-center gap-2 py-2 px-6 rounded-full text-xs uppercase">
                       {productItem?.stockStatus ? 'In' : 'Out of'} Stock
                     </p>
