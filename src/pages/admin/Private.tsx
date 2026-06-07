@@ -5,8 +5,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from '../../components/layout/AdminSidebar'
 import BreadCrumbs from '../../components/layout/BreadCrumbs'
 
-import { useToasts } from "../../store/slices/toastSlice"
-import ToastComponent from "../../components/ui/Toast"
 import { Status, Role } from '../../store/types'
 import { useStoreDispatch } from '../../store'
 import Preloader from '../../components/ui/Preloader'
@@ -15,7 +13,6 @@ import ProgressLoader from '../../components/ui/ProgressLoader'
 
 const PrivateRoute = () => {
     const navigate = useNavigate()
-    const allToasts = useToasts()
     const auth = useAuth()
     const { isLoggedIn, status, user } = auth
     const dispatch = useStoreDispatch()
@@ -52,9 +49,6 @@ const PrivateRoute = () => {
         return (
             <div className='admin-wrapper pt-12 md:pt-0'>
 
-                {
-                    allToasts?.length > 0 && <ToastComponent toasts={allToasts} />
-                }
                 <header className='px-4 py-2 flex items-center justify-between md:hidden fixed top-0 left-0 w-full bg-white z-10'>
                     <AdminLogo />
                     <button type="button" id='burger-menu' className={`lg:hidden ${isOpen ? 'active' : ''}`} onClick={() => setIsOpen(!isOpen)}>

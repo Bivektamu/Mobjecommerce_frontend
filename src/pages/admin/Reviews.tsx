@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { stripTypename } from '@apollo/client/utilities'
 import ReviewTile from '../../components/admin/review/ReviewTile'
-import SearchIcon from '../../components/ui/SearchIcons'
+import { IoIosSearch } from "react-icons/io";
 import { GET_REVIEWS } from '../../data/query/reviews.query'
 import { useStoreDispatch } from '../../store'
 import { DetailedReview, Toast, Toast_Vairant } from '../../store/types'
@@ -39,27 +39,29 @@ const Reviews = () => {
             <Helmet>
                 <title>Review Management | Manage Reviews   |   Mobje Commerce</title>
             </Helmet>
-            <div className="flex justify-between p-4 pt-0 lg:p-8 items-center bg-regal-white lg:bg-inherit">
+            <div className="flex justify-between md:p-4 pt-0 lg:p-8 items-center bg-regal-white lg:bg-inherit">
                 <p className="font-semibold">Reviews</p>
                 <div className='relative'>
-                    <SearchIcon />
+                    <IoIosSearch className='size-6 absolute text-slate-500 top-0 bottom-0 m-auto left-1 z-0' />
                     <input
                         type='text'
-                        className='text-black py-2 px-4 rounded cursor-pointer border-slate-400 border-[1px] text-xs text-left outline-none pl-10 w-[270px]'
+                        className='text-black py-2 px-4 rounded cursor-pointer border-slate-400 border-[1px] text-xs text-left outline-none pl-8 w-[260px] relative z-10 bg-transparent'
                         value={params}
                         placeholder='Search by username or product title'
                         onChange={(e) => setParams(e.target.value)}
                     />                </div>
             </div>
 
-            <div className='hidden lg:grid  grid-cols-table-reviews gap-x-8 px-8 py-4 border-t-[1px] border-b-[1px] mb-6'>
-                <button>
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M1 3.3087L3.37549 1.00035M3.37549 1.00035L5.75246 3.30726M3.37549 1.00035L3.37935 13M13 10.692L10.6238 12.9997M10.6238 12.9997L8.24754 10.692M10.6238 12.9997V1" stroke="#474B57" strokeWidth="1.14286" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                </button>
+            <div className='hidden lg:grid  grid-cols-table-reviews gap-x-8 px-8 py-4 border-t-[1px] border-b-[1px]'>
+                  <span className='text-sm text-slate-500 font-medium '>
+                    Product
+                </span>
                 <span className='text-sm text-slate-500 font-medium '>
-                    Name
+                    Username
+                </span>
+
+                 <span className='text-sm text-slate-500 font-medium '>
+                    Email
                 </span>
 
                 <span className='text-sm text-slate-500 font-medium text-left'>
@@ -81,18 +83,20 @@ const Reviews = () => {
             </div>
 
             {
-                reviews.length < 1 ?
-                    <p className='px-4 xl:px-8 py-8 text-slate-500'>There are no reviews yet.</p>
+                data?.reviews.length < 1 ?
+                    <p className='px-4 xl:px-8 py-8 text-slate-500 text-sm italic bg-regal-white'>There are no reviews yet.</p>
                     :
                     <div className='w-full grid grid-cols-1 gap-y-4 lg:gap-y-0 bg-regal-white'>
                         {
-                            reviews.map(review =>
-                                <>
-                                    <ReviewTile key={review.id} review={review} refetchReview={refetch} />
+                            reviews.length > 0 ?
+                                reviews.map(review =>
+                                    <>
+                                        <ReviewTile key={review.id} review={review} refetchReview={refetch} />
+                                    </>
+                                )
+                                :
+                                <p className='px-8 py-8 text-slate-500 text-sm italic'>Sorry, no review found.</p>
 
-
-                                </>
-                            )
                         }
                     </div>
 

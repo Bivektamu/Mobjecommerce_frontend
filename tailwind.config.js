@@ -11,8 +11,8 @@ export default {
       },
       keyframes: {
         bar: {
-          '0%': {width:'100%'},
-          '100%': {width:'0'}
+          '0%': {width:'0'},
+          '100%': {width:'100%'}
         }
       },
       colors: {
@@ -26,7 +26,7 @@ export default {
         'ui-table-order': '2.5fr 2.5fr 1fr 1fr 2.5fr 2.5fr',
         // 'ui-table-order': '2.5fr 2.5fr 1.5fr 1.5fr 1.5fr 2.5fr',
         'table-users': '0.5fr 1.5fr 3fr 3.5fr 1.25fr  0.75fr',
-        'table-reviews': '1fr 2.5fr 4fr 1fr 2.5fr 1fr',
+        'table-reviews': '1fr 2fr 2fr 4fr 1fr 1fr 1fr',
         16:'repeat(16, minmax(0, 1fr))'
       },
       aspectRatio: {

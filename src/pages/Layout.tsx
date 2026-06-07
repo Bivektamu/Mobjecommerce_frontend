@@ -5,7 +5,8 @@ import Footer from '../components/layout/Footer'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useToasts } from '../store/slices/toastSlice'
 import ToastComponent from '../components/ui/Toast'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+
 import NewsLetter from '../components/layout/NewsLetter'
 import useResetScroll from '../hooks/useResetScroll'
 import useGTMPageView from '../hooks/useGTMPageViews.ts'
@@ -20,14 +21,35 @@ const Layout = () => {
   const { pathname } = useLocation()
 
 
+  console.log(allToasts)
   return (
     <>
+        <div id='toast-wrapper'>
+          <AnimatePresence mode="popLayout">
+            {
+              allToasts.length > 0 &&
+              <motion.div
+                className='fixed top-10 right-0 z-10 flex flex-col-reverse gap-4 items-center justify-center z-20'
 
+                initial={{ x: "100%" }}
+                animate={{ x: -10 }}
+                exit={{
+                  x: "100%",
+                  transition: { type: "tween", duration: 0.1 } // Much lower stiffness = slower spring
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 20,
+                }}
+              >
+                <ToastComponent toasts={allToasts} />
+              </motion.div>
 
-      {
-        allToasts?.length > 0 && <ToastComponent toasts={allToasts} />
-      }
+            }
 
+          </AnimatePresence>
+        </div>
       {
         pathname.includes("admin") ? <Outlet /> :
           <>

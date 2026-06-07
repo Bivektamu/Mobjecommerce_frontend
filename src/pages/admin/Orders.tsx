@@ -6,7 +6,7 @@ import { stripTypename } from '@apollo/client/utilities'
 import { Order } from '../../store/types'
 import ProgressLoader from '../../components/ui/ProgressLoader'
 import useSearch from '../../components/hooks/useSearch'
-import SearchIcon from '../../components/ui/SearchIcons'
+import { IoIosSearch } from "react-icons/io";
 import { Helmet } from 'react-helmet-async'
 
 const Orders = () => {
@@ -32,7 +32,8 @@ const Orders = () => {
                 <div className="flex gap-x-4 ">
 
                     <div className='relative'>
-                        <SearchIcon />
+                        <IoIosSearch className='size-6 absolute text-slate-500 top-0 bottom-0 m-auto left-1 z-0' />
+
 
                         <input
                             type='text'
@@ -74,14 +75,18 @@ const Orders = () => {
             </div>
 
             {
-                filteredData.length < 1 ?
+                data?.orders.length < 1 ?
                     <p className='px-8 py-8 text-slate-500'>There are no Orders yet.</p>
                     :
                     <div className="w-full grid grid-cols-1 gap-y-4 lg:gap-y-0 bg-regal-white">
                         {
-                            (filteredData as Order[]).map((order: Order) =>
-                                <OrderTile key={order.id} order={order} refetchOrders={refetch} />
-                            )
+                            filteredData.length > 0 ?
+                                (filteredData as Order[]).map((order: Order) =>
+                                    <OrderTile key={order.id} order={order} refetchOrders={refetch} />
+                                )
+                                :
+                                <p className='px-8 py-8 text-slate-500 text-sm italic'>Sorry, no order found.</p>
+
                         }
                     </div>
 

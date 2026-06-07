@@ -111,13 +111,13 @@ const SignIn = () => {
         <form onSubmit={handleSubmit}>
           <fieldset className='mb-6'>
             <label htmlFor="email" className='font-medium block mb-1 text-sm md:text-base'>Email</label>
-            <input type="text" id="email" readOnly value={email} onChange={e => setEmail(e.target.value)} className='border-[1px] border-slate-300 rounded-md block w-full py-2 px-4 text-sm md:text-base ' />
+            <input type="text" id="email" value={email} onChange={e => setEmail(e.target.value)} className='border-[1px] border-slate-300 rounded-md block w-full py-2 px-4 text-sm md:text-base ' />
             {errors.email && <span className='text-xs md:text-sm text-red-500'>{errors.email}</span>}
           </fieldset>
 
           <fieldset className='mb-6'>
             <label htmlFor="password" className='font-medium block w-full mb-1 text-sm md:text-base'>Password</label>
-            <input type="password" id="password" readOnly value={password} onChange={e => setPassword(e.target.value)} className='border-[1px] border-slate-300 rounded-md block w-full py-2 px-4 text-sm md:text-base' />
+            <input type="password" id="password" value={password} onChange={e => setPassword(e.target.value)} className='border-[1px] border-slate-300 rounded-md block w-full py-2 px-4 text-sm md:text-base' />
             {errors.password && <span className='text-xs md:text-sm text-red-500'>{errors.password}</span>}
           </fieldset>
           <button type="submit" className='bg-black text-white py-2 px-4 text-sm md:text-base rounded text-center cursor-pointer w-full'>Login</button>

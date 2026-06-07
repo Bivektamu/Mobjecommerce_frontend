@@ -12,6 +12,7 @@ const Preloader = ({children}:Props) => {
         {children && children}
     </section>
   )
+  return null
 }
 
 export default Preloader

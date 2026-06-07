@@ -1,7 +1,6 @@
 import { MouseEvent, useState } from 'react'
 
 import { DetailedReview, Toast, Toast_Vairant } from '../../../store/types'
-import getMonth from '../../../utils/getMonth'
 import { v4 } from 'uuid';
 import getExcerpt from '../../../utils/getExcerpt';
 
@@ -78,10 +77,19 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
             </div>
             <div className="grid gap-4  grid-cols-3 ">
                 <span className="font-semibold text-slate-500  text-xs md:text-sm block lg:hidden">
-                    Name
+                    Username
                 </span>
                 <span className= 'text-xs md:text-sm text-slate-500 col-span-2 lg:col-span-3'>
                     {user ? user.firstName + ' ' + user.lastName : 'Inactive User'}
+                </span>
+            </div>
+
+             <div className="grid gap-4  grid-cols-3 ">
+                <span className="font-semibold text-slate-500  text-xs md:text-sm block lg:hidden">
+                    Email
+                </span>
+                <span className= 'text-xs md:text-sm text-slate-500 col-span-2 lg:col-span-3 break-all'>
+                    {user ? user.email : 'Inactive User'}
                 </span>
             </div>
 
@@ -108,7 +116,9 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                     Submitted at
                 </span>
                 <span className= 'text-xs md:text-sm text-slate-500 col-span-2 lg:col-span-3'>
-                    {getMonth((new Date(review.createdAt)).getMonth() + 1) + ', ' + (new Date(review.createdAt)).getDate()}
+                    {(new Date(review.createdAt).toLocaleString()).split(',')[0]}
+                    
+                    {/* {getMonth((new Date(review.createdAt)).getMonth() + 1) + ', ' + (new Date(review.createdAt)).getDate()} */}
                 </span>
             </div>
 

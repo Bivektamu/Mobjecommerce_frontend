@@ -6,7 +6,7 @@ import { getProducts, useProduct } from '../../store/slices/productSlice'
 import { Action, Product, Status, Toast, Toast_Vairant } from '../../store/types'
 import { v4 as uuidv4 } from 'uuid';
 import { addToast } from '../../store/slices/toastSlice'
-import SearchIcon from '../../components/ui/SearchIcons'
+import { IoIosSearch } from "react-icons/io";
 import ProgressLoader from '../../components/ui/ProgressLoader'
 import ProductTile from '../../components/admin/ProductTile'
 import useSearch from '../../components/hooks/useSearch'
@@ -99,13 +99,15 @@ const Products = () => {
         <div className="flex gap-x-4 absolute md:static -top-10  justify-between w-full md:w-auto  left-0">
 
           <div className='relative '>
-            <SearchIcon />
+            <IoIosSearch className='size-6 absolute text-slate-500 top-0 bottom-0 m-auto left-1 z-0' />
+
+
 
             <input
               type='text'
               className='text-black py-2 px-4 rounded cursor-pointer border-slate-400 border-[1px] text-xs xl:text-sm text-left outline-none pl-10'
               value={params}
-              placeholder='Search products'
+              placeholder='Search products by title'
               onChange={(e) => setParams(e.target.value)}
             />
           </div>
@@ -115,13 +117,9 @@ const Products = () => {
       </div>
 
       <div className='hidden xl:grid grid-cols-table gap-x-4 px-8 py-4 border-t-[1px] border-b-[1px]  bg-white'>
-        <button>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M1 3.3087L3.37549 1.00035M3.37549 1.00035L5.75246 3.30726M3.37549 1.00035L3.37935 13M13 10.692L10.6238 12.9997M10.6238 12.9997L8.24754 10.692M10.6238 12.9997V1" stroke="#474B57" strokeWidth="1.14286" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        &nbsp;
         <span className='text-xs xl:text-sm text-slate-500 font-medium'>
-          Name
+          Title
         </span>
         <span className='text-xs xl:text-sm text-slate-500 font-medium'>
           SKU
@@ -152,9 +150,11 @@ const Products = () => {
 
       <div className="w-full bg-regal-white lg:bg-whtie  xl:pt-0 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 gap-4 xl:gap-0">
 
-        {filteredData && filteredData.length > 0 && (filteredData as Product[]).map(product =>
-          <ProductTile key={product.id} product={product} />
-        )}
+        {filteredData && filteredData.length > 0 ? (filteredData as Product[]).map(product =>
+          <ProductTile key={product.id} product={product} />) :
+          <p className='px-8 py-8 text-slate-500 text-sm italic'>Sorry, no product found.</p>
+
+        }
 
       </div>
 

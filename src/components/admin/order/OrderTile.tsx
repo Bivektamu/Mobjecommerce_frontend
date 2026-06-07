@@ -1,7 +1,6 @@
 import { MouseEvent, ReactElement, useEffect, useState } from 'react'
 
 import { Order } from '../../../store/types'
-import getMonth from '../../../utils/getMonth'
 import Modal from '../../layout/Modal'
 import OrderDetails from './OrderDetails';
 import ChangeStatusForm from '../../forms/ChangeStatusForm';
@@ -58,9 +57,10 @@ const OrderTile = ({ order, refetchOrders }: Props) => {
             <div className="grid gap-4  grid-cols-3 lg:grid-cols-1">
                 <span className="font-semibold text-slate-500 text-sm block lg:hidden">Date</span>
                 <span className='text-sm text-slate-500 col-span-2'>
-                    {
+                    {(new Date(order.createdAt).toLocaleString()).split(',')[0]}
+                    {/* {
                         (new Date(order.createdAt)).getDate() + ' ' + getMonth((new Date(order.createdAt)).getMonth() + 1) + ' ' + (new Date(order.createdAt).getFullYear())
-                    }
+                    } */}
                 </span>
             </div>
 

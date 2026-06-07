@@ -1,5 +1,6 @@
 import { ChangeEvent, useEffect, useState } from 'react'
-import SearchIcon from '../ui/SearchIcons'
+import { IoIosSearch } from "react-icons/io";
+
 import { Link } from 'react-router-dom'
 import { Product } from '../../store/types'
 
@@ -42,7 +43,8 @@ const Search = ({ data }: Props) => {
 
     return (
         <div className='relative'>
-            <SearchIcon />
+            <IoIosSearch className='size-6 absolute text-slate-500 top-0 bottom-0 m-auto left-1 z-0' />
+
             <input
                 onBlur={blurHandler}
                 onFocus={() => setIsFocus(true)}

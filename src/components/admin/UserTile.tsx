@@ -1,6 +1,5 @@
 import { MouseEvent, useEffect, useState } from 'react'
 import { Toast, Toast_Vairant, User } from '../../store/types'
-import getMonth from '../../utils/getMonth'
 import { v4 as uuidv4 } from 'uuid';
 // import Check from '../ui/Check';
 // import Close from '../ui/Close';
@@ -143,13 +142,16 @@ const UserTile = ({ user, refetchUsers }: Props) => {
                         Registered Date
                     </span>
                     <span className='text-xs md:text-sm text-slate-500 col-span-2'>
-                        {
+
+                        {(new Date(user.registeredDate).toLocaleString()).split(',')[0]}
+
+                        {/* {
                             (new Date(user.registeredDate)).getDate()
                             + ' ' +
                             getMonth((new Date(user.registeredDate)).getMonth() + 1)
                             + ' ' +
                             (new Date(user.registeredDate)).getFullYear()
-                        }
+                        } */}
                     </span>
                 </div>
 

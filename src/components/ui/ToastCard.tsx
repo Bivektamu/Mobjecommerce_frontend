@@ -7,6 +7,7 @@ import InfoSvg from './InfoSvg'
 import SuccessSvg from './SuccessSvg'
 import { useStoreDispatch } from '../../store'
 import WarnSvg from './WarnSvg'
+import { motion } from 'framer-motion'
 
 type Props = {
     toast: Toast
@@ -30,42 +31,52 @@ const ToastCard = ({ toast }: Props) => {
         dispatch(removeToast(toast.id))
     }
 
-    let csName = '', spanC = '', logo
+    let spanC = '', logo
     switch (toast.variant) {
         case Toast_Vairant.SUCCESS:
-            csName = 'text-green-600 bg-green-100'
             spanC = 'bg-green-600'
             logo = <SuccessSvg />
             break;
         case Toast_Vairant.INFO:
-            csName = 'text-blue-600 bg-blue-100'
             spanC = 'bg-blue-600'
             logo = <InfoSvg />
             break;
 
         case Toast_Vairant.WARNING:
-            csName = 'text-orange-600 bg-orange-100'
             spanC = 'bg-orange-600'
             logo = <WarnSvg />
             break;
         default:
-            csName = 'text-red-600 bg-red-100';
             spanC = 'bg-red-600'
             logo = <DangerSvg />
             break;
     }
 
     return (
-        <div className={csName + ' relative px-4 py-2 flex items-center gap-4'}>
+        <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: -10 }}
+            exit={{
+                x: "100%",
+                transition: { type: "tween", duration: 0.1 } // Much lower stiffness = slower spring
+            }}
+            transition={{
+                type: "spring",
+                stiffness: 400,
+                damping: 20,
+            }}
+            className={'bg-black text-white relative p-4 flex items-center gap-4 rounded text-sm overflow-hidden'}>
             <div className='w-5 h-5'>
                 {logo}
             </div>
             {toast.msg}
-            <span className={`w-full absolute h-[2px] bottom-0 left-0 animate-toast-bar ${spanC}`}></span>
+            <span className={`w-[102%] absolute h-[4px] bottom-0 -left-1 animate-toast-bar ${spanC}`}></span>
             <button className='w-4 h-4 relative' onClick={clickHandler} >
-                <Close classN='bg-red-600' />
+                <Close classN='bg-white' />
             </button>
-        </div>)
+        </motion.div>
+    )
+
 }
 
 export default ToastCard

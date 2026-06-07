@@ -33,7 +33,7 @@ const ProductTile = ({ product }: Props) => {
             </Link>
 
             <div className="grid gap-4  grid-cols-3 ">
-                <span className="font-semibold text-slate-500 text-sm block xl:hidden">Name</span>
+                <span className="font-semibold text-slate-500 text-sm block xl:hidden">Title</span>
                 <Link to={`/admin/products/${product.slug}`} className='break-normal text-xs md:text-sm   text-slate-500 col-span-2 xl:col-span-3'>{product.title}</Link>
             </div>
 
