@@ -18,18 +18,18 @@ interface PrviewImage {
 }
 
 const initial: ProductInput = {
-    title: 'Test',
-    sku: 'TETS123',
-    price: 987,
+    title: '',
+    sku: '',
+    price: null,
     imgs: [],
-    slug: 'test',
-    colors: [Colour.BLACK],
-    stockStatus: true,
-    sizes: [Size.LARGE],
-    quantity: 980,
-    description: 'test',
+    slug: '',
+    colors: [],
+    stockStatus: null,
+    sizes: [],
+    quantity:null,
+    description: '',
     featured: false,
-    category: 'test'
+    category: ''
 }
 
 // const initial: ProductInput = {
