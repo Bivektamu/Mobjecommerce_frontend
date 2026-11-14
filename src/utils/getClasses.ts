@@ -1,36 +1,37 @@
-import { Colour } from "../store/types";
+import { Colour } from '../store/types'
 
 const getClasses = (colour: Colour) => {
-    let bgClass = '', borderClass = ''
+    let bgClass = '',
+        borderClass = ''
     switch (colour) {
         case Colour.BLACK:
             bgClass = 'bg-black'
             borderClass = 'border-black'
-            break;
+            break
         case Colour.RED:
             bgClass = 'bg-red-600'
             borderClass = 'border-red-600'
-            break;
+            break
         case Colour.AMBER:
             bgClass = 'bg-amber-300'
             borderClass = 'border-amber-300'
-            break;
+            break
         case Colour.GRAY:
             bgClass = 'bg-gray-600'
             borderClass = 'border-gray-600'
-            break;
+            break
         case Colour.WHITE:
             bgClass = 'bg-regal-white'
             borderClass = 'border-cultured'
-            break;
+            break
 
         default:
-            break;
+            break
     }
 
     return {
         bgClass,
-        borderClass
+        borderClass,
     }
 }
 

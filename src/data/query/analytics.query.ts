@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client";
+import { gql } from '@apollo/client'
 
 export const GET_ORDER_ANALYTICS = gql`
     query OrderAnalytics {
@@ -17,7 +17,6 @@ export const GET_SALES_ANALYTICS = gql`
         }
     }
 `
-
 
 export const GET_USERS_ANALYTICS = gql`
     query UserAnalytics {
@@ -52,7 +51,6 @@ export const GET_SALES_OVER_TIME = gql`
 export const GET_ORDERS_BY_CATEGORY = gql`
     query OrdersByCategory {
         ordersByCategory {
-            
             count
             category
         }

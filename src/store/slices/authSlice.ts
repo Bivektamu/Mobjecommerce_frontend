@@ -1,12 +1,26 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { Auth, Status, RootState, ErrorCode, LoginInput, ResponseError, AuthStatusResponse } from "../types";
-import client from "../../data/client";
-import { LOGIN_ADMIN, LOGIN_GOOGLE_USER, LOGIN_USER, LOGOUT_USER, REFRESH_TOKEN } from "../../data/mutation/auth.mutation";
-import { GET_AUTH } from "../../data/query/auth.query";
-import { useSelector } from "react-redux";
-import { ApolloError } from "@apollo/client";
-import { stripTypename } from "@apollo/client/utilities";
-import { setAccessToken } from "../../auth/tokenManager";
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import {
+    Auth,
+    Status,
+    RootState,
+    ErrorCode,
+    LoginInput,
+    ResponseError,
+    AuthStatusResponse,
+} from '../types'
+import client from '../../data/client'
+import {
+    LOGIN_ADMIN,
+    LOGIN_GOOGLE_USER,
+    LOGIN_USER,
+    LOGOUT_USER,
+    REFRESH_TOKEN,
+} from '../../data/mutation/auth.mutation'
+import { GET_AUTH } from '../../data/query/auth.query'
+import { useSelector } from 'react-redux'
+import { ApolloError } from '@apollo/client'
+import { stripTypename } from '@apollo/client/utilities'
+import { setAccessToken } from '../../auth/tokenManager'
 
 const initialState: Auth = {
     isLoggedIn: false,
@@ -19,214 +33,189 @@ export const loginAdmin = createAsyncThunk<
     AuthStatusResponse,
     LoginInput,
     { rejectValue: ResponseError }
->(
-    '/admin/login',
-    async ({ email, password }, { rejectWithValue }) => {
+>('/admin/login', async ({ email, password }, { rejectWithValue }) => {
+    try {
+        const response = await client.mutate({
+            mutation: LOGIN_ADMIN,
+            variables: { input: { email, password } },
+        })
 
-        try {
-            const response = await client.mutate({
-                mutation: LOGIN_ADMIN,
-                variables: { input: { email, password } }
-            })
+        const auth = response.data?.logInAdmin
 
-            const auth = response.data?.logInAdmin
-
-            if (!auth) {
-                return rejectWithValue({
-                    message: 'Auth payload missing',
-                    code: ErrorCode.INTERNAL_SERVER_ERROR
-                })
-            }
-            return auth
-        } catch (err) {
-            if (err instanceof ApolloError) {
-                const error = err.graphQLErrors[0]
-                if (error) {
-                    return rejectWithValue({
-                        message: error.message,
-                        code: error.extensions.code as ErrorCode,
-                        extras: error.extensions.extras as Record<string, string>
-                    })
-                }
-                if (err.networkError) {
-                    return rejectWithValue({
-                        message: 'Network Error',
-                        code: ErrorCode.NETWORK_ERROR,
-                    })
-                }
-            }
-
+        if (!auth) {
             return rejectWithValue({
-                message: 'Unknown Error',
+                message: 'Auth payload missing',
                 code: ErrorCode.INTERNAL_SERVER_ERROR,
             })
         }
-    })
+        return auth
+    } catch (err) {
+        if (err instanceof ApolloError) {
+            const error = err.graphQLErrors[0]
+            if (error) {
+                return rejectWithValue({
+                    message: error.message,
+                    code: error.extensions.code as ErrorCode,
+                    extras: error.extensions.extras as Record<string, string>,
+                })
+            }
+            if (err.networkError) {
+                return rejectWithValue({
+                    message: 'Network Error',
+                    code: ErrorCode.NETWORK_ERROR,
+                })
+            }
+        }
 
+        return rejectWithValue({
+            message: 'Unknown Error',
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
+        })
+    }
+})
 
 export const logInUser = createAsyncThunk<
     AuthStatusResponse,
     LoginInput,
-    { rejectValue: ResponseError }>(
-        '/user/login',
-        async ({ email, password }, { rejectWithValue }) => {
-
-            try {
-                const response = await client.mutate({
-                    mutation: LOGIN_USER,
-                    variables: { input: { email, password } }
-                })
-
-                const auth = response.data?.logInUser
-                if (!auth) {
-
-                    return rejectWithValue({
-                        message: 'Auth missing from response',
-                        code: ErrorCode.INTERNAL_SERVER_ERROR
-                    })
-                }
-
-                return auth
-            }
-            catch (err) {
-
-
-                if (err instanceof ApolloError) {
-                    const error = err.graphQLErrors[0]
-                    if (error) {
-                        return rejectWithValue({
-                            message: error.message as string,
-                            code: error.extensions.code as ErrorCode,
-                            extras: error.extensions.extras as Record<string, string>
-                        })
-                    }
-
-                    if (err.networkError) {
-
-                        return rejectWithValue({
-                            message: 'Network Error',
-                            code: ErrorCode.NETWORK_ERROR,
-                        })
-                    }
-                }
-
-                return rejectWithValue({
-                    message: 'Unexpected Error',
-                    code: ErrorCode.INTERNAL_SERVER_ERROR
-                })
-            }
+    { rejectValue: ResponseError }
+>('/user/login', async ({ email, password }, { rejectWithValue }) => {
+    try {
+        const response = await client.mutate({
+            mutation: LOGIN_USER,
+            variables: { input: { email, password } },
         })
+
+        const auth = response.data?.logInUser
+        if (!auth) {
+            return rejectWithValue({
+                message: 'Auth missing from response',
+                code: ErrorCode.INTERNAL_SERVER_ERROR,
+            })
+        }
+
+        return auth
+    } catch (err) {
+        if (err instanceof ApolloError) {
+            const error = err.graphQLErrors[0]
+            if (error) {
+                return rejectWithValue({
+                    message: error.message as string,
+                    code: error.extensions.code as ErrorCode,
+                    extras: error.extensions.extras as Record<string, string>,
+                })
+            }
+
+            if (err.networkError) {
+                return rejectWithValue({
+                    message: 'Network Error',
+                    code: ErrorCode.NETWORK_ERROR,
+                })
+            }
+        }
+
+        return rejectWithValue({
+            message: 'Unexpected Error',
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
+        })
+    }
+})
 
 export const logInGoogleUser = createAsyncThunk<
     AuthStatusResponse,
     string,
-    { rejectValue: ResponseError }>(
-        '/googleUser/login',
-        async (credential, { rejectWithValue }) => {
+    { rejectValue: ResponseError }
+>('/googleUser/login', async (credential, { rejectWithValue }) => {
+    try {
+        const response = await client.mutate({
+            mutation: LOGIN_GOOGLE_USER,
+            variables: { credential },
+        })
 
-            try {
-                const response = await client.mutate({
-                    mutation: LOGIN_GOOGLE_USER,
-                    variables: { credential }
-                })
+        const auth = response.data?.logInGoogleUser
+        if (!auth) {
+            return rejectWithValue({
+                message: 'Auth Missing from response',
+                code: ErrorCode.INTERNAL_SERVER_ERROR,
+            })
+        }
 
-                const auth = response.data?.logInGoogleUser
-                if (!auth) {
-                    return rejectWithValue({
-                        message: 'Auth Missing from response',
-                        code: ErrorCode.INTERNAL_SERVER_ERROR
-                    })
-                }
-
-                return auth
-            } catch (err) {
-
-                if (err instanceof ApolloError) {
-                    const error = err.graphQLErrors[0]
-                    if (error) {
-                        return rejectWithValue({
-                            message: error.message as string,
-                            code: error.extensions.code as ErrorCode,
-                            extras: error.extensions.extras as Record<string, string>
-                        })
-                    }
-
-                    if (err.networkError) {
-                        return rejectWithValue({
-                            message: 'Network Error',
-                            code: ErrorCode.NETWORK_ERROR,
-                        })
-                    }
-                }
-
+        return auth
+    } catch (err) {
+        if (err instanceof ApolloError) {
+            const error = err.graphQLErrors[0]
+            if (error) {
                 return rejectWithValue({
-                    message: 'Unexpected Error',
-                    code: ErrorCode.INTERNAL_SERVER_ERROR
+                    message: error.message as string,
+                    code: error.extensions.code as ErrorCode,
+                    extras: error.extensions.extras as Record<string, string>,
                 })
             }
 
-        })
+            if (err.networkError) {
+                return rejectWithValue({
+                    message: 'Network Error',
+                    code: ErrorCode.NETWORK_ERROR,
+                })
+            }
+        }
 
+        return rejectWithValue({
+            message: 'Unexpected Error',
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
+        })
+    }
+})
 
 export const logOutUser = createAsyncThunk<
     AuthStatusResponse,
     void,
-    { rejectValue: ResponseError }>(
-        '/user/logout',
-        async (_, { rejectWithValue }) => {
-
-            try {
-                const response = await client.mutate({
-                    mutation: LOGOUT_USER,
-                })
-
-                const auth = response.data?.logOutUser
-                if (!auth) {
-                    return rejectWithValue({
-                        message: 'Unexpected error while logging out',
-                        code: ErrorCode.INTERNAL_SERVER_ERROR
-                    })
-                }
-
-                return auth
-            }
-            catch (err) {
-                if (err instanceof ApolloError) {
-                    const error = err.graphQLErrors[0]
-                    if (error) {
-                        return rejectWithValue({
-                            message: error.message as string,
-                            code: error.extensions.code as ErrorCode,
-                            extras: error.extensions.extras as Record<string, string>
-                        })
-                    }
-
-                    if (err.networkError) {
-
-                        return rejectWithValue({
-                            message: 'Network Error',
-                            code: ErrorCode.NETWORK_ERROR,
-                        })
-                    }
-                }
-
-                return rejectWithValue({
-                    message: 'Unexpected Error while logging out',
-                    code: ErrorCode.INTERNAL_SERVER_ERROR
-                })
-            }
+    { rejectValue: ResponseError }
+>('/user/logout', async (_, { rejectWithValue }) => {
+    try {
+        const response = await client.mutate({
+            mutation: LOGOUT_USER,
         })
 
+        const auth = response.data?.logOutUser
+        if (!auth) {
+            return rejectWithValue({
+                message: 'Unexpected error while logging out',
+                code: ErrorCode.INTERNAL_SERVER_ERROR,
+            })
+        }
+
+        return auth
+    } catch (err) {
+        if (err instanceof ApolloError) {
+            const error = err.graphQLErrors[0]
+            if (error) {
+                return rejectWithValue({
+                    message: error.message as string,
+                    code: error.extensions.code as ErrorCode,
+                    extras: error.extensions.extras as Record<string, string>,
+                })
+            }
+
+            if (err.networkError) {
+                return rejectWithValue({
+                    message: 'Network Error',
+                    code: ErrorCode.NETWORK_ERROR,
+                })
+            }
+        }
+
+        return rejectWithValue({
+            message: 'Unexpected Error while logging out',
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
+        })
+    }
+})
 
 export const getAuthStatus = createAsyncThunk<
     AuthStatusResponse,
     void,
     { rejectValue: ResponseError }
->('/getAuth', async (
-    _,
-    { rejectWithValue }
-) => {
-
+>('/getAuth', async (_, { rejectWithValue }) => {
     try {
         const response = await client.query({
             query: GET_AUTH,
@@ -245,24 +234,23 @@ export const getAuthStatus = createAsyncThunk<
             if (error) {
                 if (error.extensions.code === ErrorCode.NOT_AUTHENTICATED) {
                     const response = await client.mutate({
-                        mutation: REFRESH_TOKEN
+                        mutation: REFRESH_TOKEN,
                     })
                     const refreshToken = response?.data?.refreshToken
                     if (refreshToken) {
                         setAccessToken(refreshToken.accessToken)
                         return {
                             isLoggedIn: true,
-                            user: refreshToken.user
+                            user: refreshToken.user,
                         }
                     }
                 }
                 return rejectWithValue({
                     message: error.message as string,
                     code: error.extensions.code as ErrorCode,
-                    extras: error.extensions.extras as Record<string, string>
+                    extras: error.extensions.extras as Record<string, string>,
                 })
-            }
-            else if (err.networkError) {
+            } else if (err.networkError) {
                 return rejectWithValue({
                     message: 'Network Error',
                     code: ErrorCode.NETWORK_ERROR,
@@ -272,17 +260,16 @@ export const getAuthStatus = createAsyncThunk<
 
         return rejectWithValue({
             message: 'Unexpected Error',
-            code: ErrorCode.INTERNAL_SERVER_ERROR
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
         })
     }
 })
-
 
 const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {},
-    extraReducers: builder => {
+    extraReducers: (builder) => {
         builder
             .addCase(loginAdmin.pending, (state: Auth) => {
                 state.status = Status.PENDING
@@ -321,9 +308,7 @@ const authSlice = createSlice({
                 state.user = null
                 state.error = action.payload as ResponseError
                 setAccessToken(null)
-
             })
-
 
             .addCase(logOutUser.pending, (state: Auth) => {
                 state.status = Status.PENDING
@@ -342,7 +327,6 @@ const authSlice = createSlice({
                 state.user = null
                 state.error = action.payload as ResponseError
                 setAccessToken(null)
-
             })
 
             .addCase(logInGoogleUser.pending, (state: Auth) => {
@@ -364,7 +348,6 @@ const authSlice = createSlice({
                 setAccessToken(null)
             })
 
-
             .addCase(getAuthStatus.pending, (state: Auth) => {
                 state.status = Status.PENDING
                 state.error = null
@@ -381,9 +364,8 @@ const authSlice = createSlice({
                 state.user = null
                 state.error = action.payload as ResponseError
                 setAccessToken(null)
-
             })
-    }
+    },
 })
 
 export default authSlice.reducer

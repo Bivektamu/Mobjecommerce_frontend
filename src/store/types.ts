@@ -1,25 +1,25 @@
-import { JwtPayload } from "jwt-decode"
-import { Types } from "mongoose"
+import { JwtPayload } from 'jwt-decode'
+import { Types } from 'mongoose'
 
 export interface Address {
-    id: string | null,
-    label: string,
-    building?: string,
-    street: string,
-    city: string,
-    postcode: string,
-    country: string,
-    state: string,
-    setAsDefault: boolean,
+    id: string | null
+    label: string
+    building?: string
+    street: string
+    city: string
+    postcode: string
+    country: string
+    state: string
+    setAsDefault: boolean
 }
 export interface User {
-    id: string,
-    firstName: string,
-    lastName: string,
-    email: string,
-    registeredDate: Date,
-    address: Address[],
-    isActive: boolean,
+    id: string
+    firstName: string
+    lastName: string
+    email: string
+    registeredDate: Date
+    address: Address[]
+    isActive: boolean
     isVerified: boolean
 }
 export type UserId = User['id']
@@ -27,55 +27,53 @@ export type UserId = User['id']
 export type UserEmail = User['email']
 
 export interface UserInput {
-    firstName: string,
-    lastName: string,
-    email: string,
-    password: string,
-    address?: Address,
-    isActive?: boolean,
+    firstName: string
+    lastName: string
+    email: string
+    password: string
+    address?: Address
+    isActive?: boolean
     isVerified?: boolean
 }
 
 export interface UserEditInput {
     id: UserId
-    firstName: string,
-    lastName: string,
-    email: string,
-    address?: Address,
-    isActive?: boolean,
+    firstName: string
+    lastName: string
+    email: string
+    address?: Address
+    isActive?: boolean
     isVerified?: boolean
 }
 
-
 export interface CreateUserForm {
-    firstName: string,
-    lastName: string,
-    email: string,
-    password: string,
+    firstName: string
+    lastName: string
+    email: string
+    password: string
 }
 export interface ContactForm {
-    firstName: string,
-    lastName: string,
-    email: string,
-    orderNumber?: string,
-    message: string,
-    subject: string,
-
+    firstName: string
+    lastName: string
+    email: string
+    orderNumber?: string
+    message: string
+    subject: string
 }
 
 export enum Status {
     PENDING = 'PENDING',
     FULFILLED = 'FULFILLED',
     REJECTED = 'REJECTED',
-    IDLE = 'IDLE'
+    IDLE = 'IDLE',
 }
 
 export enum Role {
-    ADMIN = "admin",
-    CUSTOMER = "customer"
+    ADMIN = 'admin',
+    CUSTOMER = 'customer',
 }
 export interface AuthUser {
-    role: Role,
+    role: Role
     id: string
 }
 
@@ -95,90 +93,86 @@ export enum ErrorCode {
     JWT_TOKEN_MISSING = 'JWT_TOKEN_MISSING',
     GOOGLE_ERROR = 'GOOGLE_ERROR',
     TOKEN_REVOKED = 'TOKEN_REVOKED',
-    NETWORK_ERROR = 'NETWORK_ERROR'
+    NETWORK_ERROR = 'NETWORK_ERROR',
 }
 
 export interface ResponseError {
-    message: string,
-    code: ErrorCode,
+    message: string
+    code: ErrorCode
     extras?: Record<string, string>
 }
 
-
 export interface CustomError {
-    message: string,
-    code?: number,
+    message: string
+    code?: number
     extras?: Record<string, string>
 }
 export interface Auth {
-    isLoggedIn: boolean,
-    user: AuthUser | null,
-    status: Status,
-    error: ResponseError | null,
+    isLoggedIn: boolean
+    user: AuthUser | null
+    status: Status
+    error: ResponseError | null
 }
 
-
 export interface LoginInput {
-    email: string,
+    email: string
     password: string
 }
 export interface GoogleLoginInput {
     credential: string
 }
 
-
 export interface AuthStatusResponse {
-    accessToken?: string,
-    isLoggedIn: boolean,
+    accessToken?: string
+    isLoggedIn: boolean
     user: AuthUser
 }
 
-export interface CustomJwtPayload extends AuthUser, JwtPayload { }
-
+export interface CustomJwtPayload extends AuthUser, JwtPayload {}
 
 export enum Action {
     FETCH = 'FETCH',
     ADD = 'ADD',
     DELETE = 'DELETE',
-    EDIT = 'EDIT'
+    EDIT = 'EDIT',
 }
 
 export interface ProductSlice {
-    status: Status,
-    error: ResponseError | null,
-    products: Product[],
+    status: Status
+    error: ResponseError | null
+    products: Product[]
     action: Action | null
 }
 
 export interface UserSlice {
-    status: Status,
-    error: ResponseError | null,
-    users: User[],
-    user: User | null,
+    status: Status
+    error: ResponseError | null
+    users: User[]
+    user: User | null
     action: Action | null
 }
 
 export interface RootState {
-    auth: Auth,
-    toasts: ToastSlice,
-    products: ProductSlice,
-    user: UserSlice,
-    cart: CartSlice,
+    auth: Auth
+    toasts: ToastSlice
+    products: ProductSlice
+    user: UserSlice
+    cart: CartSlice
 }
 
 export enum Colour {
-    BLACK = "BLACK",
-    RED = "RED",
-    GRAY = "GRAY",
-    WHITE = "WHITE",
-    AMBER = "AMBER"
+    BLACK = 'BLACK',
+    RED = 'RED',
+    GRAY = 'GRAY',
+    WHITE = 'WHITE',
+    AMBER = 'AMBER',
 }
 
 export enum Size {
-    SMALL = "S",
-    MEDIUM = "M",
-    LARGE = "L",
-    EXTRA_LARGE = "XL",
+    SMALL = 'S',
+    MEDIUM = 'M',
+    LARGE = 'L',
+    EXTRA_LARGE = 'XL',
 }
 
 // export interface ProductImage {
@@ -186,75 +180,74 @@ export enum Size {
 //     img: File | string
 // }
 
-
 export interface ProductImage {
-    id: string,
-    url: string,
+    id: string
+    url: string
     fileName: string
 }
 export interface QueriedProductImage extends ProductImage {
     __typename?: string
 }
 export interface ProductImageInput {
-    _id: Types.ObjectId,
+    _id: Types.ObjectId
     img: File
 }
 
 export interface Product {
-    id: string,
-    imgs: ProductImage[],
-    title: string,
-    slug: string,
-    description: string,
-    colors: Colour[],
-    sizes: Size[],
-    price: number,
-    quantity: number,
-    sku: string,
-    stockStatus: boolean,
-    category: string,
+    id: string
+    imgs: ProductImage[]
+    title: string
+    slug: string
+    description: string
+    colors: Colour[]
+    sizes: Size[]
+    price: number
+    quantity: number
+    sku: string
+    stockStatus: boolean
+    category: string
     featured: boolean
 }
 export type ProductId = Product['id']
 
-export interface ProductInput extends Omit<Product, 'id' | 'quantity' | 'price' | 'stockStatus' | 'imgs'> {
-    quantity: number | null,
-    price: number | null,
-    stockStatus: boolean | null,
+export interface ProductInput extends Omit<
+    Product,
+    'id' | 'quantity' | 'price' | 'stockStatus' | 'imgs'
+> {
+    quantity: number | null
+    price: number | null
+    stockStatus: boolean | null
     imgs: ProductImageInput[]
 }
 export interface QueriedProduct extends Omit<Product, 'imgs'> {
-    __typename: string,
+    __typename: string
     imgs: QueriedProductImage[]
 }
 export interface ProductEditInput extends Omit<Product, 'imgs'> {
     __typename?: string
-    oldImgs: ProductImage[],
+    oldImgs: ProductImage[]
     newImgs: ProductImageInput[]
 }
 
-
 export interface ValidateSchema<T> {
-    name: string,
-    type: string,
-    value: T,
+    name: string
+    type: string
+    value: T
     msg?: string
 }
 export interface FormError {
     [key: string]: string
 }
 
-
-
 export enum Toast_Vairant {
     DANGER = 'DANGER',
     SUCCESS = 'SUCCESS',
     INFO = 'INFO',
-    WARNING = 'WARNING'
+    WARNING = 'WARNING',
 }
 export type Toast = {
-    id: string,
-    variant: Toast_Vairant,
+    id: string
+    variant: Toast_Vairant
     msg: string
 }
 
@@ -262,35 +255,33 @@ export type ToastSlice = {
     toasts: Toast[]
 }
 
-
 export interface PriceRange {
-    min: number | '',
-    max: number | '',
+    min: number | ''
+    max: number | ''
 }
 
 export interface Filters {
-    category: string[],
-    colors: Colour[],
-    sizes: Size[],
+    category: string[]
+    colors: Colour[]
+    sizes: Size[]
     price: PriceRange
 }
 
 export interface Cart {
-    id: string,
-    productId: ProductId,
+    id: string
+    productId: ProductId
     userId: string | null
-    color: Colour | null,
-    quantity: number,
-    size: Size | null,
-    price: number | null,
+    color: Colour | null
+    quantity: number
+    size: Size | null
+    price: number | null
     imgUrl: string
 }
 
 export interface CartSlice {
-    cart: Cart[],
+    cart: Cart[]
     action: Action | null
 }
-
 
 export enum Order_Status {
     PENDING = 'PENDING',
@@ -302,27 +293,25 @@ export enum Order_Status {
     REFUNDED = 'REFUNDED',
 }
 
-
 export interface OrderItem {
-    productId: ProductId,
-    color: Colour,
-    quantity: number,
-    size: Size,
-    price?: number,
+    productId: ProductId
+    color: Colour
+    quantity: number
+    size: Size
+    price?: number
     imgUrl?: string
 }
 
-
 export interface Order {
-    id: string,
-    orderNumber: number,
-    userId: string,
-    items: OrderItem[],
-    status: Order_Status,
-    subTotal: number,
-    total: number,
-    tax: number,
-    shippingAddress: Address,
+    id: string
+    orderNumber: number
+    userId: string
+    items: OrderItem[]
+    status: Order_Status
+    subTotal: number
+    total: number
+    tax: number
+    shippingAddress: Address
     createdAt: Date
 }
 
@@ -330,14 +319,13 @@ export interface OrderInput extends Omit<Order, 'id' | 'items' | 'orderNumber' |
     items: OrderItem[]
 }
 
-
 export interface Review {
-    id: string,
-    userId: UserId,
-    productId: ProductId,
-    review: string,
-    createdAt: Date,
-    rating: null | number,
+    id: string
+    userId: UserId
+    productId: ProductId
+    review: string
+    createdAt: Date
+    rating: null | number
 }
 export type ReviewId = Review['id']
 
@@ -346,88 +334,82 @@ export type ImgUrl = {
 }
 
 export interface ProductDetailsForReview {
-    _id: ProductId,
-    title: string,
+    _id: ProductId
+    title: string
     imgs: [ImgUrl]
 }
 
 export interface UserDetailsForReview {
-    _id: UserId,
-    firstName: string,
-    lastName: string,
-    email: string,
+    _id: UserId
+    firstName: string
+    lastName: string
+    email: string
 }
 
 export interface DetailedReview extends Omit<Review, 'productId' | 'userId'> {
-    productId: ProductDetailsForReview,
+    productId: ProductDetailsForReview
     userId: UserDetailsForReview
 }
 
 export interface ReviewUserOnly extends Omit<DetailedReview, 'productId'> {
-    productId: ProductId,
+    productId: ProductId
 }
 
 export interface ReviewInput {
-    userId: UserId,
-    productId: ProductId,
-    review: string,
-    rating: null | number,
+    userId: UserId
+    productId: ProductId
+    review: string
+    rating: null | number
 }
 
 export interface EditReviewInput {
-    id: ReviewId,
-    review: string,
-    rating: null | number,
+    id: ReviewId
+    review: string
+    rating: null | number
 }
 
-
 export interface ReviewSlice {
-    reviews: Review[],
-    status: Status,
-    error: string,
+    reviews: Review[]
+    status: Status
+    error: string
     action: Action | null
 }
 
-
 export interface LikedProduct {
-    id: ProductId,
+    id: ProductId
     createdAt: Date
 }
 
 export interface WishList {
-    id: string,
-    userId: string,
+    id: string
+    userId: string
     products: [LikedProduct]
 }
 
-
-
 export interface LowStockProduct {
-    _id: string,
-    heroImg: string,
-    title: string,
-    price: number,
-    quantity: number,
-    sku: string,
+    _id: string
+    heroImg: string
+    title: string
+    price: number
+    quantity: number
+    sku: string
 }
 
-
 export interface BillingDetails extends Omit<Address, 'id' | 'setaAsDefault' | 'label'> {
-    name: string,
+    name: string
     email: string
 }
 
 export interface CheckOutDetails {
-    email: string,
-    shipping: Address | null,
-    billing: BillingDetails | null,
+    email: string
+    shipping: Address | null
+    billing: BillingDetails | null
     items: OrderItem[]
 }
 
 export interface PaymentIntent {
-    items: OrderItem[],
-    shippingAddress: Address,
-    billingAddress: BillingDetails,
+    items: OrderItem[]
+    shippingAddress: Address
+    billingAddress: BillingDetails
     email?: string
-
 }

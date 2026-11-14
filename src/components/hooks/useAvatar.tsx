@@ -1,22 +1,22 @@
-import { ReactNode, useMemo, useState } from "react"
+import { ReactNode, useMemo, useState } from 'react'
 import gravatar from 'gravatar'
-import AvatarPlaceholder from "../ui/AvatarPlaceholder"
+import AvatarPlaceholder from '../ui/AvatarPlaceholder'
 
 const useAvatar = () => {
     const [avatarEmail, setAvatarEmail] = useState('')
 
-    const avatar:ReactNode = useMemo(() => {
-        return  avatarEmail ?
-
-            <img className='w-full h-full object-cover' src={gravatar.url(avatarEmail, { s: '200', r: 'pg', d: 'mp' })} />
-
-            : <AvatarPlaceholder />
+    const avatar: ReactNode = useMemo(() => {
+        return avatarEmail ? (
+            <img
+                className="w-full h-full object-cover"
+                src={gravatar.url(avatarEmail, { s: '200', r: 'pg', d: 'mp' })}
+            />
+        ) : (
+            <AvatarPlaceholder />
+        )
     }, [avatarEmail])
 
-
-
     return { setAvatarEmail, avatar }
-
 }
 
 export default useAvatar

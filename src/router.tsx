@@ -1,71 +1,70 @@
-import { Suspense, lazy, } from "react"
-import { createBrowserRouter, Navigate } from "react-router-dom"
+/* eslint-disable react-refresh/only-export-components */
+import { Suspense, lazy } from 'react'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
-import Preloader from "./components/ui/Preloader"
-import Contact from "./pages/Contact"
-const DashBoard = lazy(() => import("./pages/admin/DashBoard"))
-const Products = lazy(() => import("./pages/admin/Products"))
-const SignIn = lazy(() => import("./pages/admin/SignIn"))
-const AddProduct = lazy(() => import("./components/admin/AddProduct"))
-const EditProduct = lazy(() => import("./components/admin/EditProduct"))
-const Orders = lazy(() => import("./pages/admin/Orders"))
-const Customers = lazy(() => import("./pages/admin/Customers"))
-const Reviews = lazy(() => import("./pages/admin/Reviews"))
-const AdminPrivateRoute = lazy(() => import("./pages/admin/Private"))
+import Preloader from './components/ui/Preloader'
+import Contact from './pages/Contact'
+const DashBoard = lazy(() => import('./pages/admin/DashBoard'))
+const Products = lazy(() => import('./pages/admin/Products'))
+const SignIn = lazy(() => import('./pages/admin/SignIn'))
+const AddProduct = lazy(() => import('./components/admin/AddProduct'))
+const EditProduct = lazy(() => import('./components/admin/EditProduct'))
+const Orders = lazy(() => import('./pages/admin/Orders'))
+const Customers = lazy(() => import('./pages/admin/Customers'))
+const Reviews = lazy(() => import('./pages/admin/Reviews'))
+const AdminPrivateRoute = lazy(() => import('./pages/admin/Private'))
 
-const Cart = lazy(() => import("./pages/Cart"))
-const Fail = lazy(() => import("./pages/checkout/Fail"))
+const Cart = lazy(() => import('./pages/Cart'))
+const Fail = lazy(() => import('./pages/checkout/Fail'))
 
-const AddressBook = lazy(() => import("./pages/account/AddressBook"))
-const ChangePassword = lazy(() => import("./pages/account/ChangePassword"))
-const AccountDetails = lazy(() => import("./pages/account/AccountDetails"))
-const Account = lazy(() => import("./pages/account/Account"))
-const UserOrders = lazy(() => import("./pages/account/Orders"))
-const UserOrderDetails = lazy(() => import("./pages/account/UserOrderDetails"))
-const WishList = lazy(() => import("./pages/account/WishList"))
+const AddressBook = lazy(() => import('./pages/account/AddressBook'))
+const ChangePassword = lazy(() => import('./pages/account/ChangePassword'))
+const AccountDetails = lazy(() => import('./pages/account/AccountDetails'))
+const Account = lazy(() => import('./pages/account/Account'))
+const UserOrders = lazy(() => import('./pages/account/Orders'))
+const UserOrderDetails = lazy(() => import('./pages/account/UserOrderDetails'))
+const WishList = lazy(() => import('./pages/account/WishList'))
 
-const PageNotFound = lazy(() => import("./pages/PageNotFound"))
-const Checkout = lazy(() => import("./pages/checkout/CheckOut"))
-const OrderConfirmation = lazy(() => import("./pages/checkout/OrderConfirmation"))
-const Home = lazy(() => import("./pages/Home"))
-const Layout = lazy(() => import("./pages/Layout"))
-const Product = lazy(() => import("./pages/collections/ProductDetails"))
-const Collections = lazy(() => import("./pages/collections/Collections"))
-const LogIn = lazy(() => import("./pages/LogIn"))
-const SignUp = lazy(() => import("./pages/SignUp"))
-
-
-
+const PageNotFound = lazy(() => import('./pages/PageNotFound'))
+const Checkout = lazy(() => import('./pages/checkout/CheckOut'))
+const OrderConfirmation = lazy(() => import('./pages/checkout/OrderConfirmation'))
+const Home = lazy(() => import('./pages/Home'))
+const Layout = lazy(() => import('./pages/Layout'))
+const Product = lazy(() => import('./pages/collections/ProductDetails'))
+const Collections = lazy(() => import('./pages/collections/Collections'))
+const LogIn = lazy(() => import('./pages/LogIn'))
+const SignUp = lazy(() => import('./pages/SignUp'))
 
 const router = createBrowserRouter([
     {
         path: '/',
-        element: <Suspense fallback={< Preloader />}>
-
-            <Layout />
-        </Suspense >,
+        element: (
+            <Suspense fallback={<Preloader />}>
+                <Layout />
+            </Suspense>
+        ),
         children: [
             {
                 path: '/',
-                element: <Home />
+                element: <Home />,
             },
             {
                 path: '/collections',
-                element: <Collections />
+                element: <Collections />,
             },
             {
                 path: '/collections/:slug',
-                element: <Product />
+                element: <Product />,
             },
 
             {
                 path: '/contact',
-                element: <Contact />
+                element: <Contact />,
             },
             {
                 path: '/cart',
-                element: <Cart />
+                element: <Cart />,
             },
             {
                 path: '/checkout',
@@ -81,9 +80,8 @@ const router = createBrowserRouter([
                     {
                         index: true,
                         element: <Checkout />,
-                    }
-                ]
-
+                    },
+                ],
             },
 
             {
@@ -119,23 +117,24 @@ const router = createBrowserRouter([
                         index: true,
                         element: <Navigate to="details" replace />,
                     },
-
-                ]
+                ],
             },
 
             {
                 path: '/login',
-                element: <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-                    <LogIn />
-                </GoogleOAuthProvider>
+                element: (
+                    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+                        <LogIn />
+                    </GoogleOAuthProvider>
+                ),
             },
             {
                 path: '/signup',
-                element: <SignUp />
+                element: <SignUp />,
             },
             {
                 path: '/admin/login',
-                element: <SignIn />
+                element: <SignIn />,
             },
             {
                 path: '/admin',
@@ -143,46 +142,44 @@ const router = createBrowserRouter([
                 children: [
                     {
                         path: 'products',
-                        element: <Products />
-                        ,
+                        element: <Products />,
                     },
                     {
                         path: 'products/:slug',
-                        element: <EditProduct />
+                        element: <EditProduct />,
                     },
 
                     {
                         path: 'products/add',
-                        element: <AddProduct />
+                        element: <AddProduct />,
                     },
                     {
                         path: 'dashboard',
-                        element: <DashBoard />
+                        element: <DashBoard />,
                     },
 
                     {
                         path: 'orders',
-                        element: <Orders />
+                        element: <Orders />,
                     },
 
                     {
                         path: 'customers',
-                        element: <Customers />
+                        element: <Customers />,
                     },
 
                     {
                         path: 'reviews',
-                        element: <Reviews />
-                    }
-                ]
+                        element: <Reviews />,
+                    },
+                ],
             },
 
             {
                 path: '*',
-                element: <PageNotFound />
+                element: <PageNotFound />,
             },
-
-        ]
+        ],
     },
 ])
 

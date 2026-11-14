@@ -1,11 +1,22 @@
-import { ProductInput, ProductSlice, Status, RootState, Action, ProductEditInput, Product, ErrorCode, ResponseError, ProductId } from "../types";
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { CREATE_PRODUCT, DELETE_PRODUCT, EDIT_PRODUCT } from "../../data/mutation/products.mutation";
-import client from "../../data/client";
-import { GET_PRODUCTS } from "../../data/query/products.query";
-import { useSelector } from "react-redux";
-import { stripTypename } from "@apollo/client/utilities";
-import { ApolloError } from "@apollo/client";
+import {
+    ProductInput,
+    ProductSlice,
+    Status,
+    RootState,
+    Action,
+    ProductEditInput,
+    Product,
+    ErrorCode,
+    ResponseError,
+    ProductId,
+} from '../types'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { CREATE_PRODUCT, DELETE_PRODUCT, EDIT_PRODUCT } from '../../data/mutation/products.mutation'
+import client from '../../data/client'
+import { GET_PRODUCTS } from '../../data/query/products.query'
+import { useSelector } from 'react-redux'
+import { stripTypename } from '@apollo/client/utilities'
+import { ApolloError } from '@apollo/client'
 
 interface DeleteProductResponse {
     success: boolean
@@ -14,64 +25,58 @@ const initialState: ProductSlice = {
     status: Status.IDLE,
     error: null,
     products: [],
-    action: null
+    action: null,
 }
 
-export const addProduct = createAsyncThunk<
-    Product,
-    ProductInput,
-    { rejectValue: ResponseError }
->('/admin/product/add', async (formData, { rejectWithValue }) => {
+export const addProduct = createAsyncThunk<Product, ProductInput, { rejectValue: ResponseError }>(
+    '/admin/product/add',
+    async (formData, { rejectWithValue }) => {
+        try {
+            const response = await client.mutate({
+                mutation: CREATE_PRODUCT,
+                variables: { input: formData },
+            })
 
-    try {
-        const response = await client.mutate({
-            mutation: CREATE_PRODUCT,
-            variables: { input: formData }
-        })
+            return response.data.createProduct
+        } catch (err) {
+            if (err instanceof ApolloError) {
+                const error = err.graphQLErrors[0]
+                if (error) {
+                    return rejectWithValue({
+                        message: error.message as string,
+                        code: error.extensions.code as ErrorCode,
+                        extras: error.extensions.extras as Record<string, string>,
+                    })
+                }
 
-
-        return response.data.createProduct
-
-    } catch (err) {
-        if (err instanceof ApolloError) {
-            const error = err.graphQLErrors[0]
-            if (error) {
-                return rejectWithValue({
-                    message: error.message as string,
-                    code: error.extensions.code as ErrorCode,
-                    extras: error.extensions.extras as Record<string, string>
-                })
+                if (err.networkError) {
+                    return rejectWithValue({
+                        message: 'Network Error',
+                        code: ErrorCode.NETWORK_ERROR,
+                    })
+                }
             }
 
-            if (err.networkError) {
-                return rejectWithValue({
-                    message: 'Network Error',
-                    code: ErrorCode.NETWORK_ERROR,
-                })
-            }
+            return rejectWithValue({
+                message: 'Unexpected Error',
+                code: ErrorCode.INTERNAL_SERVER_ERROR,
+            })
         }
-
-        return rejectWithValue({
-            message: 'Unexpected Error',
-            code: ErrorCode.INTERNAL_SERVER_ERROR
-        })
-    }
-})
+    },
+)
 
 export const editProduct = createAsyncThunk<
     Product,
     ProductEditInput,
     { rejectValue: ResponseError }
 >('/admin/product/edit', async (formData, { rejectWithValue }) => {
-
     try {
         const response = await client.mutate({
             mutation: EDIT_PRODUCT,
-            variables: { input: formData }
+            variables: { input: formData },
         })
 
         return response.data.editProduct
-
     } catch (err) {
         if (err instanceof ApolloError) {
             const error = err.graphQLErrors[0]
@@ -79,7 +84,7 @@ export const editProduct = createAsyncThunk<
                 return rejectWithValue({
                     message: error.message as string,
                     code: error.extensions.code as ErrorCode,
-                    extras: error.extensions.extras as Record<string, string>
+                    extras: error.extensions.extras as Record<string, string>,
                 })
             }
 
@@ -93,7 +98,7 @@ export const editProduct = createAsyncThunk<
 
         return rejectWithValue({
             message: 'Unexpected Error',
-            code: ErrorCode.INTERNAL_SERVER_ERROR
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
         })
     }
 })
@@ -102,17 +107,14 @@ export const deleteProduct = createAsyncThunk<
     DeleteProductResponse,
     ProductId,
     { rejectValue: ResponseError }
-
 >('/admin/product/delete', async (id, { rejectWithValue }) => {
-
     try {
         const response = await client.mutate({
             mutation: DELETE_PRODUCT,
-            variables: { deleteProductId: id }
+            variables: { deleteProductId: id },
         })
 
         return response.data.deleteProduct
-
     } catch (err) {
         if (err instanceof ApolloError) {
             const error = err.graphQLErrors[0]
@@ -120,7 +122,7 @@ export const deleteProduct = createAsyncThunk<
                 return rejectWithValue({
                     message: error.message as string,
                     code: error.extensions.code as ErrorCode,
-                    extras: error.extensions.extras as Record<string, string>
+                    extras: error.extensions.extras as Record<string, string>,
                 })
             }
 
@@ -134,61 +136,52 @@ export const deleteProduct = createAsyncThunk<
 
         return rejectWithValue({
             message: 'Unexpected Error',
-            code: ErrorCode.INTERNAL_SERVER_ERROR
+            code: ErrorCode.INTERNAL_SERVER_ERROR,
         })
     }
 })
 
+export const getProducts = createAsyncThunk<Product[], void, { rejectValue: ResponseError }>(
+    '/admin/products',
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await client.query({
+                query: GET_PRODUCTS,
+            })
 
-export const getProducts = createAsyncThunk<
-    Product[],
-    void,
-    { rejectValue: ResponseError }
+            return response.data.products
+        } catch (err) {
+            if (err instanceof ApolloError) {
+                const error = err.graphQLErrors[0]
+                if (error) {
+                    return rejectWithValue({
+                        message: error.message as string,
+                        code: error.extensions.code as ErrorCode,
+                        extras: error.extensions.extras as Record<string, string>,
+                    })
+                }
 
->('/admin/products', async (_, { rejectWithValue }) => {
-
-    try {
-
-        const response = await client.query({
-            query: GET_PRODUCTS
-        })
-
-
-        return response.data.products
-
-    } catch (err) {
-        if (err instanceof ApolloError) {
-            const error = err.graphQLErrors[0]
-            if (error) {
-                return rejectWithValue({
-                    message: error.message as string,
-                    code: error.extensions.code as ErrorCode,
-                    extras: error.extensions.extras as Record<string, string>
-                })
+                if (err.networkError) {
+                    return rejectWithValue({
+                        message: 'Network Error',
+                        code: ErrorCode.NETWORK_ERROR,
+                    })
+                }
             }
 
-            if (err.networkError) {
-                return rejectWithValue({
-                    message: 'Network Error',
-                    code: ErrorCode.NETWORK_ERROR,
-                })
-            }
+            return rejectWithValue({
+                message: 'Unexpected Error',
+                code: ErrorCode.INTERNAL_SERVER_ERROR,
+            })
         }
-
-        return rejectWithValue({
-            message: 'Unexpected Error',
-            code: ErrorCode.INTERNAL_SERVER_ERROR
-        })
-    }
-})
+    },
+)
 
 const productSlice = createSlice({
     name: 'products',
     initialState,
-    reducers: {
-
-    },
-    extraReducers: builder => {
+    reducers: {},
+    extraReducers: (builder) => {
         builder
             .addCase(getProducts.pending, (state: ProductSlice) => {
                 state.status = Status.PENDING
@@ -240,9 +233,8 @@ const productSlice = createSlice({
             .addCase(editProduct.rejected, (state: ProductSlice, action) => {
                 state.status = Status.REJECTED
                 state.error = action.payload as ResponseError
-
             })
-    }
+    },
 })
 
 export default productSlice.reducer

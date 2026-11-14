@@ -14,30 +14,23 @@ const Private = () => {
     const dispatch = useStoreDispatch()
 
     useEffect(() => {
-        if (status === Status.IDLE)
-            dispatch(getAuthStatus())
+        if (status === Status.IDLE) dispatch(getAuthStatus())
         else if (status === Status.REJECTED) {
             return navigate('/')
-        }
-        else if (status === Status.FULFILLED) {
+        } else if (status === Status.FULFILLED) {
             if (!isLoggedIn) {
                 return navigate('/')
-            }
-            else if (!user || user?.role !== Role.CUSTOMER) {
+            } else if (!user || user?.role !== Role.CUSTOMER) {
                 return navigate('/')
             }
         }
     }, [status, dispatch, navigate, isLoggedIn, user])
 
-
     if (status === Status.PENDING || !user || user?.role !== Role.CUSTOMER) {
         return <Preloader />
     }
 
-    return (
-        <Outlet />
-
-    )
+    return <Outlet />
 }
 
 export default Private

@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react'
 
 const useIsTouchDevice = () => {
     const [isTouch, setIsTouch] = useState(false)
 
-    useEffect(()=> {
+    useEffect(() => {
         const media = window.matchMedia('(pointer:coarse)')
         setIsTouch(media.matches)
     }, [])

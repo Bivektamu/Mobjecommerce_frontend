@@ -1,9 +1,9 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { RootState, ToastSlice } from "../types";
-import { useSelector } from "react-redux";
+import { createSlice } from '@reduxjs/toolkit'
+import { RootState, ToastSlice } from '../types'
+import { useSelector } from 'react-redux'
 
 const initialState: ToastSlice = {
-    toasts: []
+    toasts: [],
 }
 
 const toastSlice = createSlice({
@@ -11,16 +11,15 @@ const toastSlice = createSlice({
     initialState,
     reducers: {
         addToast: (state: ToastSlice, action) => {
-            const toastExists = state.toasts.findIndex(toast => toast.msg === action.payload.msg)
-            if (toastExists < 0)
-                state.toasts.push(action.payload)
+            const toastExists = state.toasts.findIndex((toast) => toast.msg === action.payload.msg)
+            if (toastExists < 0) state.toasts.push(action.payload)
         },
         removeToast: (state: ToastSlice, action) => {
-            state.toasts = state.toasts.filter(toast => toast.id !== action.payload)
+            state.toasts = state.toasts.filter((toast) => toast.id !== action.payload)
             // state.toasts.splice(0,1)
             // state.toasts = state.toasts.filter(toast => toast !== action.payload)
-        }
-    }
+        },
+    },
 })
 
 export default toastSlice.reducer

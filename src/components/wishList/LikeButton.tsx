@@ -19,14 +19,11 @@ const LikeButton = ({ productId }: Props) => {
 
     const [addToWishList] = useMutation(ADD_TO_WISH_LIST)
 
-
     const { data, loading } = useQuery(GET_WISH_LIST_BY_USER_ID, {
         variables: {
-            userId: user?.id
-        }
+            userId: user?.id,
+        },
     })
-
-
 
     useEffect(() => {
         if (data && data.wishListByUserId) {
@@ -37,26 +34,23 @@ const LikeButton = ({ productId }: Props) => {
 
     useEffect(() => {
         if (products.length > 0) {
-            const productAlreadyLiked = products.some(item => item.id === productId)
+            const productAlreadyLiked = products.some((item) => item.id === productId)
             if (productAlreadyLiked) {
                 setIsLiked(true)
             }
         }
-
-
-    }, [products])
-
+    }, [products, productId])
 
     const clickHandler = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
 
-        let toUpdateProducts: Omit<LikedProduct, 'createdAt'>[] = products.map(item => ({ id: item.id }))
-
+        let toUpdateProducts: Omit<LikedProduct, 'createdAt'>[] = products.map((item) => ({
+            id: item.id,
+        }))
 
         if (isLiked) {
-            toUpdateProducts = toUpdateProducts.filter(item => item.id !== productId)
-        }
-        else {
+            toUpdateProducts = toUpdateProducts.filter((item) => item.id !== productId)
+        } else {
             toUpdateProducts = [...toUpdateProducts, { id: productId }]
         }
 
@@ -64,26 +58,29 @@ const LikeButton = ({ productId }: Props) => {
             variables: {
                 input: {
                     products: toUpdateProducts,
-                    userId: user?.id
-                }
-            }
+                    userId: user?.id,
+                },
+            },
         })
 
         setIsLiked(!isLiked)
     }
 
     if (loading) {
-        return <SquareLoader square={1} squareClass='ml-8 inline-block' />
+        return <SquareLoader square={1} squareClass="ml-8 inline-block" />
     }
 
     return (
-        <button type="button" className={`ml-8 ${!user ? 'pointer-events-none' : ''}`} onClick={clickHandler}>
-            {
-                isLiked ?
-                    <FaHeart className='w-5 h-5 relative top-1' />
-                    :
-                    <FaRegHeart className='w-5 h-5 relative top-1' />
-            }
+        <button
+            type="button"
+            className={`ml-8 ${!user ? 'pointer-events-none' : ''}`}
+            onClick={clickHandler}
+        >
+            {isLiked ? (
+                <FaHeart className="w-5 h-5 relative top-1" />
+            ) : (
+                <FaRegHeart className="w-5 h-5 relative top-1" />
+            )}
         </button>
     )
 }

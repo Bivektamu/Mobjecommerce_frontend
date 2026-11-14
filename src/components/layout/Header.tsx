@@ -12,115 +12,141 @@ import { NavLink, useLocation } from 'react-router-dom'
 import useAvatar from '../hooks/useAvatar'
 import { GiShoppingCart } from 'react-icons/gi'
 
-
 const Header = () => {
-  const { pathname } = useLocation();
+    const { pathname } = useLocation()
 
-  const { products, status } = useProduct()
-  const { isLoggedIn, user: authUser } = useAuth()
-  const { setAvatarEmail, avatar } = useAvatar()
-  const { user } = useUser()
+    const { products, status } = useProduct()
+    const { isLoggedIn, user: authUser } = useAuth()
+    const { setAvatarEmail, avatar } = useAvatar()
+    const { user } = useUser()
 
-  const [isOpen, setIsOpen] = useState(false)
+    const [isOpen, setIsOpen] = useState(false)
 
+    const dispatch = useStoreDispatch()
 
-  const dispatch = useStoreDispatch()
+    useEffect(() => {
+        if (status === Status.IDLE) {
+            dispatch(getProducts())
+        }
+    }, [status, dispatch])
 
-  useEffect(() => {
-    if (status === Status.IDLE) {
-      dispatch(getProducts())
+    useEffect(() => {
+        if (authUser && authUser.role === Role.CUSTOMER) {
+            dispatch(getUser(authUser.id))
+        } else {
+            setAvatarEmail('')
+        }
+    }, [authUser, dispatch, setAvatarEmail])
+
+    useEffect(() => {
+        setIsOpen(false)
+    }, [pathname])
+
+    useEffect(() => {
+        if (user) {
+            setAvatarEmail(user.email)
+        }
+    }, [user, setAvatarEmail])
+
+    const logOutHandler = (e: MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault()
+        e.stopPropagation()
+
+        dispatch(logOutUser())
     }
-  }, [status, dispatch])
 
-  useEffect(() => {
-    if (authUser && authUser.role === Role.CUSTOMER) {
+    return (
+        <header className="bg-white p-4 fixed lg:static w-full h-[75px] z-30">
+            <nav className="container mx-auto  flex justify-between flex-wrap items-center">
+                <Logo />
+                <div
+                    className={`flex h-[100%] text-3xl lg:text-base items-center justify-center pb-[75px]  gap-6 fixed lg:static flex-col lg:flex-row w-full lg:w-fit bg-inherit lg:bg-none  left-0 p-4 lg:p-0 z-20 transition-all duration-700 ease-in-out top-[75px] origin-top lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-[100%]'}`}
+                >
+                    {/* dynamically add active class */}
+                    <CustomNavLink
+                        isNavLink={true}
+                        cssClass="flex items-center hover:font-bold"
+                        to="/"
+                    >
+                        Home
+                    </CustomNavLink>
+                    <CustomNavLink
+                        isNavLink={true}
+                        cssClass="flex items-center hover:font-bold"
+                        to="/collections"
+                    >
+                        Collections
+                    </CustomNavLink>
+                    <CustomNavLink
+                        isNavLink={true}
+                        cssClass="flex items-center hover:font-bold"
+                        to="/contact"
+                    >
+                        Contact
+                    </CustomNavLink>
+                </div>
 
-      dispatch(getUser(authUser.id))
-    }
-    else {
-      setAvatarEmail('')
-    }
-  }, [authUser, dispatch, setAvatarEmail])
+                <div className="flex gap-x-2 md:gap-x-6 items-center">
+                    <div className="hidden md:block">
+                        <Search data={products} />
+                    </div>
 
-  useEffect(() => {
-    setIsOpen(false)
-  }, [pathname])
+                    <CustomNavLink to="/cart" cssClass="text-2xl">
+                        <GiShoppingCart />
+                    </CustomNavLink>
 
+                    <div className="relative group">
+                        <button className="block rounded-full w-8 h-8 overflow-hidden">
+                            {avatar}
+                        </button>
+                        <div className="absolute top-8 -left-2 md:left-0  bg-white w-max rounded shadow-md z-30 flex flex-col group-hover:visible invisible">
+                            {isLoggedIn && authUser?.role !== Role.ADMIN ? (
+                                <>
+                                    <NavLink
+                                        to={'/account'}
+                                        className="block min-w-full flex gap-2 text-xs font-normal text-left hover:bg-slate-100 px-2 py-2 items-center justify-between"
+                                    >
+                                        My Account
+                                    </NavLink>
+                                    <button
+                                        onClick={logOutHandler}
+                                        className="block min-w-full flex gap-2 text-xs font-normal text-left hover:bg-slate-100 px-2 py-2 items-center justify-between"
+                                    >
+                                        Log Out
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <CustomNavLink
+                                        to="/login"
+                                        cssClass="block min-w-full flex  text-xs font-normal text-left hover:bg-slate-100 slate-100 px-2 py-2 items-center justify-between"
+                                    >
+                                        Log in
+                                    </CustomNavLink>
 
-  useEffect(() => {
-    if (user) {
-      setAvatarEmail(user.email)
-    }
-  }, [user, setAvatarEmail])
+                                    <CustomNavLink
+                                        to="/signup"
+                                        cssClass="block min-w-full flex  text-xs font-normal text-left hover:bg-slate-100 slate-100 px-2 py-2 items-center justify-between"
+                                    >
+                                        Sign Up
+                                    </CustomNavLink>
+                                </>
+                            )}
+                        </div>
+                    </div>
 
-  const logOutHandler = (e: MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    dispatch(logOutUser())
-  }
-
-  return (
-    <header className='bg-white p-4 fixed lg:static w-full h-[75px] z-30'>
-      <nav className="container mx-auto  flex justify-between flex-wrap items-center">
-        <Logo />
-        <div className={`flex h-[100%] text-3xl lg:text-base items-center justify-center pb-[75px]  gap-6 fixed lg:static flex-col lg:flex-row w-full lg:w-fit bg-inherit lg:bg-none  left-0 p-4 lg:p-0 z-20 transition-all duration-700 ease-in-out top-[75px] origin-top lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-[100%]'}`}>
-          {/* dynamically add active class */}
-          <CustomNavLink isNavLink={true} cssClass='flex items-center hover:font-bold' to="/">Home</CustomNavLink>
-          <CustomNavLink isNavLink={true} cssClass='flex items-center hover:font-bold' to="/collections">Collections</CustomNavLink>
-          <CustomNavLink isNavLink={true} cssClass='flex items-center hover:font-bold' to="/contact">Contact</CustomNavLink>
-        </div>
-
-
-        <div className="flex gap-x-2 md:gap-x-6 items-center">
-
-          <div className="hidden md:block">
-            <Search data={products} />
-          </div>
-
-          <CustomNavLink to='/cart' cssClass="text-2xl">
-            <GiShoppingCart />
-          </CustomNavLink>
-
-
-          <div className='relative group'>
-            <button className='block rounded-full w-8 h-8 overflow-hidden'>
-              {avatar}
-            </button>
-            <div className="absolute top-8 -left-2 md:left-0  bg-white w-max rounded shadow-md z-30 flex flex-col group-hover:visible invisible">
-              {
-                isLoggedIn && authUser?.role !== Role.ADMIN ?
-                  <>
-                    <NavLink to={'/account'} className='block min-w-full flex gap-2 text-xs font-normal text-left hover:bg-slate-100 px-2 py-2 items-center justify-between'   >
-                      My Account
-                    </NavLink>
-                    <button onClick={logOutHandler} className='block min-w-full flex gap-2 text-xs font-normal text-left hover:bg-slate-100 px-2 py-2 items-center justify-between'   >
-                      Log Out
+                    <button
+                        type="button"
+                        id="burger-menu"
+                        className={`lg:hidden ${isOpen ? 'active' : ''}`}
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <span></span>
                     </button>
-                  </>
-                  :
-                  <>
-                    <CustomNavLink to='/login' cssClass='block min-w-full flex  text-xs font-normal text-left hover:bg-slate-100 slate-100 px-2 py-2 items-center justify-between'   >
-                      Log in
-                    </CustomNavLink>
-
-                    <CustomNavLink to='/signup' cssClass='block min-w-full flex  text-xs font-normal text-left hover:bg-slate-100 slate-100 px-2 py-2 items-center justify-between'   >
-                      Sign Up
-                    </CustomNavLink>
-                  </>
-              }
-
-            </div>
-          </div>
-
-          <button type="button" id='burger-menu' className={`lg:hidden ${isOpen ? 'active' : ''}`} onClick={() => setIsOpen(!isOpen)}>
-            <span></span>
-          </button>
-
-        </div>
-      </nav>
-    </header>
-  )
+                </div>
+            </nav>
+        </header>
+    )
 }
 
 export default Header

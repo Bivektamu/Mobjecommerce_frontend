@@ -17,40 +17,41 @@ const SalesOverTime = () => {
     })
 
     useEffect(() => {
-        return (() => stopPolling())
+        return () => stopPolling()
     }, [stopPolling])
 
     if (error) {
         const newToast: Toast = {
             id: v4(),
             variant: Toast_Vairant.WARNING,
-            msg: error.message
+            msg: error.message,
         }
         dispatch(addToast(newToast))
     }
 
     if (loading) {
-        return <div className='xl:col-span-4 col-span-full  rounded-xl shadow h-[300px]'>
-            <SquareLoader square={1} cssClass='h-full' squareClass='h-full w-full bg-white' />
-        </div>
+        return (
+            <div className="xl:col-span-4 col-span-full  rounded-xl shadow h-[300px]">
+                <SquareLoader square={1} cssClass="h-full" squareClass="h-full w-full bg-white" />
+            </div>
+        )
     }
-
 
     const salesOverTime = stripTypename(data?.salesOverTime)
 
     return (
         <div className="xl:col-span-4 col-span-full bg-white rounded-xl shadow">
             <p className="font-medium flex justify-between mb-4 items-center p-4 ">
-                <span className='text-sm'>Sales Over Time</span>
-                <span className="text-xs text-slate-400">
-                    Sales (AUD)
-                </span>
+                <span className="text-sm">Sales Over Time</span>
+                <span className="text-xs text-slate-400">Sales (AUD)</span>
             </p>
-            {
-                
-                salesOverTime.length < 1 ? <div className='mb-4 text-slate-400 p-4 italic'>Sorry, no sales has been made yet over 30 days</div> :
-                    <SalesChart data={salesOverTime} />
-            }
+            {salesOverTime.length < 1 ? (
+                <div className="mb-4 text-slate-400 p-4 italic">
+                    Sorry, no sales has been made yet over 30 days
+                </div>
+            ) : (
+                <SalesChart data={salesOverTime} />
+            )}
         </div>
     )
 }

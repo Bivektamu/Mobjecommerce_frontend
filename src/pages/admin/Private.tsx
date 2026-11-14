@@ -45,13 +45,16 @@ const PrivateRoute = () => {
     }, [status, dispatch, navigate, isLoggedIn, user])
 
     if (auth && auth?.user?.role === Role.ADMIN) {
-
         return (
-            <div className='admin-wrapper pt-12 md:pt-0'>
-
-                <header className='px-4 py-2 flex items-center justify-between md:hidden fixed top-0 left-0 w-full bg-white z-10'>
+            <div className="admin-wrapper pt-12 md:pt-0">
+                <header className="px-4 py-2 flex items-center justify-between md:hidden fixed top-0 left-0 w-full bg-white z-10">
                     <AdminLogo />
-                    <button type="button" id='burger-menu' className={`lg:hidden ${isOpen ? 'active' : ''}`} onClick={() => setIsOpen(!isOpen)}>
+                    <button
+                        type="button"
+                        id="burger-menu"
+                        className={`lg:hidden ${isOpen ? 'active' : ''}`}
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
                         <span></span>
                     </button>
                 </header>
@@ -66,12 +69,9 @@ const PrivateRoute = () => {
                         <Outlet />
                     </Suspense>
                 </section>
-
             </div>
         )
-    }
-
-    else return <Preloader />
+    } else return <Preloader />
 }
 
 export default PrivateRoute

@@ -5,7 +5,7 @@ import { StripePaymentElementChangeEvent, StripePaymentElementOptions } from '@s
 import WarnSvg from '../ui/WarnSvg'
 
 interface Props {
-    billing: BillingDetails,
+    billing: BillingDetails
     total: number
 }
 
@@ -14,7 +14,6 @@ interface PaymentError {
     message: string
 }
 const PaymentForm = ({ billing, total }: Props) => {
-
     const stripe = useStripe()
     const elements = useElements()
 
@@ -24,10 +23,9 @@ const PaymentForm = ({ billing, total }: Props) => {
 
     const [error, setError] = useState<PaymentError | null>(null)
 
-
     const paymentOptions: StripePaymentElementOptions = {
         fields: {
-            billingDetails: "auto",
+            billingDetails: 'auto',
         },
         defaultValues: {
             billingDetails: {
@@ -39,9 +37,9 @@ const PaymentForm = ({ billing, total }: Props) => {
                     state: billing.state,
                     postal_code: billing.postcode,
                     country: billing.country,
-                }
-            }
-        }
+                },
+            },
+        },
     }
 
     const handleSubmit = async (e: FormEvent) => {
@@ -55,7 +53,7 @@ const PaymentForm = ({ billing, total }: Props) => {
             elements,
             confirmParams: {
                 return_url: `${window.location.origin}/checkout/order-confirmation`,
-            }
+            },
         })
 
         if (error) {
@@ -64,56 +62,52 @@ const PaymentForm = ({ billing, total }: Props) => {
             // if(error.type === 'validation_error') {
             // }
 
-
             setError({
                 // decline_code: error.decline_code!,
-                message: error.message!
+                message: error.message!,
             })
             setLoading(false)
-        }
-        else {
+        } else {
             setError(null)
         }
     }
 
-
     const handleChange = (event: StripePaymentElementChangeEvent) => [
-        setIsPaymentComplete(event.complete)
-
+        setIsPaymentComplete(event.complete),
     ]
     return (
-
         <>
-            <h2 className="font-semibold md:text-xl text-lg lg:mb-12 md:mb-12 mb-6">Payment Method</h2>
+            <h2 className="font-semibold md:text-xl text-lg lg:mb-12 md:mb-12 mb-6">
+                Payment Method
+            </h2>
             <p className="text-slate-500 text-xs  text-left font-light mb-3">
                 All transactions are secure and encrypted.
             </p>
 
-            {
-                error && <div className='bg-rose-100 text-red-900  border border-rose-300 rounded p-4 mb-8 flex gap-4'>
+            {error && (
+                <div className="bg-rose-100 text-red-900  border border-rose-300 rounded p-4 mb-8 flex gap-4">
                     <WarnSvg />
                     <div>
-                        <p className='font-medium mb-2 '>Payment declined: 
+                        <p className="font-medium mb-2 ">
+                            Payment declined:
                             {/* {error.decline_code.replace('_', ' ')} */}
                         </p>
-                        <p className='text-sm'>{error.message}</p>
+                        <p className="text-sm">{error.message}</p>
                     </div>
                 </div>
-            }
+            )}
 
             <form id="stripe-form" onSubmit={handleSubmit}>
-
-                <PaymentElement
-                    options={paymentOptions}
-                    onChange={handleChange}
-
-                />
-                <br /><br />
+                <PaymentElement options={paymentOptions} onChange={handleChange} />
+                <br />
+                <br />
                 <button
-                    type='submit'
-                    className={`py-2 px-4 rounded text-center cursor-pointer w-full text-sm md:text-base ${(loading || !isPaymentComplete || !stripe || !elements) ? 'disabled' : 'bg-black text-white '}`}
+                    type="submit"
+                    className={`py-2 px-4 rounded text-center cursor-pointer w-full text-sm md:text-base ${loading || !isPaymentComplete || !stripe || !elements ? 'disabled' : 'bg-black text-white '}`}
                     disabled={loading || !isPaymentComplete}
-                >Pay ${total.toFixed(2)}</button>
+                >
+                    Pay ${total.toFixed(2)}
+                </button>
             </form>
         </>
     )

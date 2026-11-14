@@ -1,5 +1,5 @@
-import {  useGoogleLogin } from "@react-oauth/google"
-import { useCallback, useState } from "react"
+import { useGoogleLogin } from '@react-oauth/google'
+import { useCallback, useState } from 'react'
 
 const useGoogleAuth = () => {
     const [loading, setLoading] = useState(false)
@@ -8,19 +8,16 @@ const useGoogleAuth = () => {
     const loginHandler = useGoogleLogin({
         onSuccess: (response) => {
             setData(response.access_token)
-            setTimeout(()=>setLoading(false), 1000)
-            
+            setTimeout(() => setLoading(false), 1000)
         },
         onError: () => {
             setError('Google sign in error')
             setLoading(false)
-
         },
         onNonOAuthError: () => {
             setError('Google sign in error')
             setLoading(false)
-
-        }
+        },
     })
 
     const login = useCallback(() => {
@@ -28,7 +25,7 @@ const useGoogleAuth = () => {
         return loginHandler()
     }, [loginHandler])
 
-    return { login, loading, data, error}
+    return { login, loading, data, error }
 }
 
 export default useGoogleAuth

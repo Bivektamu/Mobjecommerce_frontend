@@ -9,8 +9,8 @@ interface Props {
 const OrderItem = ({ item }: Props) => {
     const { data, loading } = useQuery(GET_PRODUCT_BY_ID, {
         variables: {
-            productId: item.productId
-        }
+            productId: item.productId,
+        },
     })
 
     if (loading || !data) {
@@ -19,19 +19,19 @@ const OrderItem = ({ item }: Props) => {
 
     const product = data.product
     return (
-        <div className='flex items-center justify-between gap-4'>
-        <div className='flex items-center capitalize'>
-            <img src={product.imgs[0].url} className='size-28 object-cover' />
-            <div className='text-xs'>
-                <p className='font-medium text-sm'>{product.title}</p>
-                <span className='text-slate-600'>Size: {item.size}</span>
-                <br />
-                <span className='text-slate-600'>Color: {item.color.toLowerCase()}</span>
-                <br />
-                <span className='text-slate-600'>Quantity: {item.quantity}</span>
+        <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center capitalize">
+                <img src={product.imgs[0].url} className="size-28 object-cover" />
+                <div className="text-xs">
+                    <p className="font-medium text-sm">{product.title}</p>
+                    <span className="text-slate-600">Size: {item.size}</span>
+                    <br />
+                    <span className="text-slate-600">Color: {item.color.toLowerCase()}</span>
+                    <br />
+                    <span className="text-slate-600">Quantity: {item.quantity}</span>
+                </div>
             </div>
-        </div>
-        <span className='font-medium text-sm'>${item.quantity * product.price}</span>
+            <span className="font-medium text-sm">${item.quantity * product.price}</span>
         </div>
     )
 }

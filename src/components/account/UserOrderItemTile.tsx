@@ -7,21 +7,19 @@ interface Props {
     item: OrderItem
 }
 const UserOrderItemTile = ({ item }: Props) => {
-
     const { data, loading } = useQuery(GET_PRODUCT_BY_ID, {
         variables: {
-            productId: item.productId
-        }
+            productId: item.productId,
+        },
     })
 
     const product = data?.product
-
 
     if (loading || !product) {
         return <TileLoader />
     }
     return (
-        <tr className="border-y border-x lg:border-x-0 rounded lg:text-center grid lg:table-row shadow lg:shadow-none" >
+        <tr className="border-y border-x lg:border-x-0 rounded lg:text-center grid lg:table-row shadow lg:shadow-none">
             <td className="grid lg:table-cell justify-center border-b lg:border-b-0 mb-4 lg:mb-0">
                 <img className="w-32 lg:w-14" src={product.imgs[0].url!} alt="" />
             </td>

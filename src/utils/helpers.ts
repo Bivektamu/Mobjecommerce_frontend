@@ -1,8 +1,12 @@
-import { Colour, ErrorCode, Size, Toast_Vairant } from "../store/types"
+import { Colour, ErrorCode, Size, Toast_Vairant } from '../store/types'
 
 export const getAverageRating = (ratings: number[]) => {
     if (ratings) {
-        return Number((ratings.reduce((sum, rating) => rating as number + sum, 0) / ratings.length).toFixed(1))
+        return Number(
+            (ratings.reduce((sum, rating) => (rating as number) + sum, 0) / ratings.length).toFixed(
+                1,
+            ),
+        )
     }
     return 0
 }
@@ -35,4 +39,9 @@ export const getToastVariant = (errorCode: ErrorCode) => {
     }
 }
 
-export const generateCartProductId = (userId: string | null, productId: string,  color:Colour, size: Size ) => `${userId || 'guest'}_${productId}_${color}_${size}`
+export const generateCartProductId = (
+    userId: string | null,
+    productId: string,
+    color: Colour,
+    size: Size,
+) => `${userId || 'guest'}_${productId}_${color}_${size}`
