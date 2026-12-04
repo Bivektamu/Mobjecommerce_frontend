@@ -1,0 +1,3 @@
+# Normalize line endings: store LF in the repository and check out LF on every OS.
+# This keeps Prettier's endOfLine check (LF) passing on Windows too.
+* text=auto eol=lf
