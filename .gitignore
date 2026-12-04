@@ -14,7 +14,6 @@ coverage
 *.local
 .env
 .bugs
-docs
 
 # Editor directories and files
 .vscode/*

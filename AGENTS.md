@@ -26,6 +26,8 @@ Safety net first: establish tests, lint, formatting, and CI before risky changes
 - `npm run dev` starts the local Vite dev server.
 - `npm run build` type checks with `tsc` then builds with Vite.
 - `npm run lint` runs ESLint and fails on any warning.
+- `npm run format` rewrites files with Prettier.
+- `npm run format:check` checks formatting without writing; CI runs it and fails on any drift.
 - `npm run typecheck` runs `tsc --noEmit` without emitting.
 - `npm test` runs the Vitest suite once.
 - `npm run test:coverage` runs Vitest with the v8 coverage report to `coverage/`.
