@@ -9,7 +9,7 @@ import client from './data/client.ts'
 import { HelmetProvider } from 'react-helmet-async'
 
 const tagManagerArgs = {
-    gtmId: 'GTM-N3MSCCCH',
+    gtmId: import.meta.env.VITE_GTM_ID,
 }
 
 TagManager.initialize(tagManagerArgs)
