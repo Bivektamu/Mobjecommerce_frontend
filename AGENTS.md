@@ -41,6 +41,9 @@ Environment variables are read through `import.meta.env.VITE_*`. The `.env` file
 - `VITE_PROD_URI` the GraphQL API URL used in production.
 - `VITE_GOOGLE_CLIENT_ID` the Google OAuth client id.
 - `VITE_STRIPE_PUBLISHABLE_KEY` the Stripe publishable key.
+- `VITE_GTM_ID` the Google Tag Manager container id, read in `src/main.tsx`.
+
+`.env.example` lists every variable with empty values. Copy it to `.env` and fill in real values. All of these are public, browser side values, so no server secret belongs here.
 
 ## Rules
 
