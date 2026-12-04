@@ -88,17 +88,6 @@ const Fail = () => {
                     Oops! There was a problem processing your order. Please review the details and
                     try again.
                 </p>
-                {/* <Link
-                    className='flex gap-x-4 align-center bg-black text-white py-3 px-6 rounded text-center cursor-pointer md:text-sm text-xs  mb-8'
-                    to="/checkout"
-                    state={
-                        {
-                            order:order
-                        }
-                    }
-                >Reorder
-                    <Arrow cssClass='mt-[2px]' />
-                </Link> */}
             </section>
         </PageWrapper>
     )

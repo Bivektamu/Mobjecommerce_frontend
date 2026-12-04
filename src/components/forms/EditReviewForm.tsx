@@ -48,7 +48,6 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
 
     const [stars, setStars] = useState<number | null>(review.rating)
 
-    // const {rating, review} = formData
     useEffect(() => {
         if (stars) {
             setFormData((prev) => ({ ...prev, rating: stars }))

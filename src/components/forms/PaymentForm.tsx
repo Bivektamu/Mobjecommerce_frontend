@@ -57,13 +57,7 @@ const PaymentForm = ({ billing, total }: Props) => {
         })
 
         if (error) {
-            // "payment_intent_authentication_failure"
-            // "card_declined"
-            // if(error.type === 'validation_error') {
-            // }
-
             setError({
-                // decline_code: error.decline_code!,
                 message: error.message!,
             })
             setLoading(false)
@@ -88,10 +82,7 @@ const PaymentForm = ({ billing, total }: Props) => {
                 <div className="bg-rose-100 text-red-900  border border-rose-300 rounded p-4 mb-8 flex gap-4">
                     <WarnSvg />
                     <div>
-                        <p className="font-medium mb-2 ">
-                            Payment declined:
-                            {/* {error.decline_code.replace('_', ' ')} */}
-                        </p>
+                        <p className="font-medium mb-2 ">Payment declined:</p>
                         <p className="text-sm">{error.message}</p>
                     </div>
                 </div>

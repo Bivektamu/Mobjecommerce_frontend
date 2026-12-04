@@ -17,8 +17,6 @@ const OrderSummary = ({ order }: Props) => {
                 {order.items.map((item) => (
                     <OrderItem key={`${item.productId}${item.size}${item.color}`} item={item} />
                 ))}
-
-                {/* <Link to='/cart' className='md:text-sm text-xs  border-[1px] border-black w-28 justify-center flex items-center rounded'>Edit Cart</Link> */}
             </div>
             <p className="flex justify-between md:text-base text-sm mb-4">
                 <span className=" text-gray-500 font-medium">Subtotal</span>

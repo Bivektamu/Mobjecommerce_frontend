@@ -27,7 +27,6 @@ const LogIn = () => {
     const { cart } = useCart()
 
     const { login, loading, data, error } = useGoogleAuth()
-    console.log(loading)
 
     useEffect(() => {
         if (status === Status.IDLE) {

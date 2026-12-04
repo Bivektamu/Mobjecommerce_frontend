@@ -175,11 +175,6 @@ export enum Size {
     EXTRA_LARGE = 'XL',
 }
 
-// export interface ProductImage {
-//     _id: string,
-//     img: File | string
-// }
-
 export interface ProductImage {
     id: string
     url: string

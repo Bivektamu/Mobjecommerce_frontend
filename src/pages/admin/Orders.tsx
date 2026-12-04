@@ -1,4 +1,3 @@
-// import React, { useState } from 'react'
 import OrderTile from '../../components/admin/order/OrderTile'
 import { useQuery } from '@apollo/client'
 import { GET_ORDERS } from '../../data/query/orders.query'
@@ -39,7 +38,6 @@ const Orders = () => {
                             onChange={(e) => setParams(e.target.value)}
                         />
                     </div>
-                    {/* <button className='border-[1px] border-slate-600 py-2 px-4 rounded text-center cursor-pointer text-sm'>Filter by</button> */}
                 </div>
             </div>
 

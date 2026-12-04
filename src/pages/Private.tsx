@@ -6,8 +6,6 @@ import { useStoreDispatch } from '../store'
 import Preloader from '../components/ui/Preloader'
 
 const Private = () => {
-    // const Private = ({ children }: Props) => {
-
     const navigate = useNavigate()
 
     const { isLoggedIn, status, user } = useAuth()

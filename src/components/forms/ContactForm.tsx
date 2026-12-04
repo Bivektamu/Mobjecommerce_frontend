@@ -32,8 +32,6 @@ const ContactForm = () => {
 
     const { firstName, lastName, email, orderNumber, subject, message } = userForm
 
-    useEffect(() => console.log(subject), [subject])
-
     const changeHandler = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     ) => {

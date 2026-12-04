@@ -20,7 +20,6 @@ const ProductTile = ({ product }: Props) => {
     const deleteProductFunc = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
 
-        // setShowModal(false)
         dispatch(deleteProduct(product.id))
     }
 

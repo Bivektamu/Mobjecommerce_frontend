@@ -112,8 +112,6 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                 </span>
                 <span className="text-xs md:text-sm text-slate-500 col-span-2 lg:col-span-3">
                     {new Date(review.createdAt).toLocaleString().split(',')[0]}
-
-                    {/* {getMonth((new Date(review.createdAt)).getMonth() + 1) + ', ' + (new Date(review.createdAt)).getDate()} */}
                 </span>
             </div>
 

@@ -21,7 +21,6 @@ const RecentOrders = () => {
     }, [stopPolling])
 
     if (error) {
-        console.log(error.networkError)
         const newToast: Toast = {
             id: v4(),
             variant: Toast_Vairant.WARNING,
@@ -112,14 +111,6 @@ const RecentOrders = () => {
                                 {new Date(order.createdAt).toLocaleString().split(',')[0]}
                             </span>
                         </div>
-
-                        {/* <span className="text-xs text-slate-500 ">{order.orderNumber}</span> */}
-                        {/* <span className="text-xs text-slate-500 capitalize">{order.items.length}</span> */}
-
-                        {/* <UserInfo id={order.userId} /> */}
-                        {/* <span className="text-xs text-slate-500 capitalize">{order.status}</span>
-            <span className="text-xs text-slate-500">$ {order.total}</span>
-            <span className="text-xs text-slate-500">{(new Date(order.createdAt).toLocaleString()).split(',')[0]}</span> */}
                     </div>
                 ))}
             </div>

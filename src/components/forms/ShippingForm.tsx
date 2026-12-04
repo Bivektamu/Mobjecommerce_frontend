@@ -63,10 +63,8 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
     } as Address)
 
     useEffect(() => {
-        console.log(data)
         if (data && data.userAddress) {
             const address: Address = stripTypename(data.userAddress)
-            console.log(address)
             setFormData((prev) => ({ ...prev, ...address }))
         }
     }, [data])

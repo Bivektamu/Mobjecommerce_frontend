@@ -101,8 +101,6 @@ const CartItem = ({ cartItem }: Props) => {
             </div>
         )
         setModalContent(content)
-
-        // dispatch(deleteCart(cartItem.id))
     }
 
     const deleteCartItem = (id: string) => {

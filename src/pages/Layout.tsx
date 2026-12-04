@@ -19,7 +19,6 @@ const Layout = () => {
     const allToasts = useToasts()
     const { pathname } = useLocation()
 
-    console.log(allToasts)
     return (
         <>
             <div id="toast-wrapper">

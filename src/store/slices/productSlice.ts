@@ -238,5 +238,4 @@ const productSlice = createSlice({
 })
 
 export default productSlice.reducer
-// export const {resetStatus} = productSlice.actions
 export const useProduct = () => useSelector((state: RootState) => state.products)

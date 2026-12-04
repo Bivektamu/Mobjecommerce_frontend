@@ -14,8 +14,6 @@ const AccountDetailsForm = ({ user, refetchQuery }: Prop) => {
         onCompleted: () => refetchQuery(),
     })
 
-    // console.log(user)
-
     const [formData, setFormData] = useState<Omit<CreateUserForm, 'password'>>({
         firstName: user?.firstName,
         lastName: user?.lastName,

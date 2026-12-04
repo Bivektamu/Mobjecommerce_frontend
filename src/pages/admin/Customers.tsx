@@ -1,4 +1,3 @@
-// import React, { useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
 import UserTile from '../../components/admin/UserTile'
@@ -77,10 +76,6 @@ const Customers = () => {
                 </span>
 
                 <span className="text-xs md:text-sm text-slate-500 font-medium">Registered at</span>
-
-                {/* <span className='text-xs md:text-sm text-slate-500 font-medium'>
-                    Verified
-                </span> */}
 
                 <span className="text-xs md:text-sm text-slate-500 font-medium">Action</span>
             </div>

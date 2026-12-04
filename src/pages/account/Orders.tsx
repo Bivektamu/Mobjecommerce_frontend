@@ -20,7 +20,6 @@ const UserOrders = () => {
         },
     })
 
-    console.log(data)
     const refinedData = useMemo(() => {
         if (data && data.userOrders.length > 0) {
             return stripTypename(data.userOrders)

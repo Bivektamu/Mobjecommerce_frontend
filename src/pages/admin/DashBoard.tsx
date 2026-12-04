@@ -1,5 +1,3 @@
-// import Sidebar from '../../components/ui/Sidebar'
-// import { Outlet } from 'react-router-dom'
 import { GoAlertFill } from 'react-icons/go'
 import MobjePieChart from '../../components/admin/dashboard/MobjePieChart'
 import RecentOrders from '../../components/admin/dashboard/RecentOrders/RecentOrders'

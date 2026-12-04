@@ -27,8 +27,6 @@ const SignUp = () => {
 
     useEffect(() => {
         if (user && action === Action.ADD) {
-            // console.log(user);
-
             const newToast: Toast = {
                 id: uuidv4(),
                 variant: Toast_Vairant.SUCCESS,

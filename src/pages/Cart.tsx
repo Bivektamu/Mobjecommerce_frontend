@@ -204,8 +204,6 @@ const Cart = () => {
                                             >
                                                 Checkout as guest
                                             </CustomNavLink>
-
-                                            {/* <CustomNavLink to='/signup?cart=true' cssClass='font-semibold'>Sign up</CustomNavLink> */}
                                         </p>
                                     </>
                                 )}

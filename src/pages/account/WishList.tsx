@@ -29,12 +29,10 @@ const WishList = () => {
 
     const removeHandler = (e: MouseEvent<HTMLButtonElement>, id: string) => {
         e.preventDefault()
-        // console.log(id)
         let toUpdateProducts: Omit<LikedProduct, 'createdAt'>[] = wishList.products.map((item) => ({
             id: item.id,
         }))
         toUpdateProducts = toUpdateProducts.filter((item) => item.id !== id)
-        // console.log(toUpdateProducts)
 
         addToWishList({
             variables: {

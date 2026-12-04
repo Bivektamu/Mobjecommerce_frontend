@@ -22,8 +22,6 @@ const AddressBook = () => {
         return []
     }, [data])
 
-    console.log(userAddresses)
-
     return (
         <div className="w-full">
             <Helmet>

@@ -79,7 +79,6 @@ const Checkout = () => {
     useEffect(() => {
         if (shipping && billing && !loading) {
             if (user || email) {
-                console.log(user, email)
                 setDisabled(false)
             } else {
                 setDisabled(true)
@@ -106,7 +105,6 @@ const Checkout = () => {
             ]
             if (!user) {
                 const error = validateForm(validateSchema)
-                console.log()
                 if (Object.keys(error).length > 0) return setEmailError(error.email)
             }
 
@@ -119,7 +117,6 @@ const Checkout = () => {
                 if (email) {
                     input.email = email
                 }
-                console.log(input)
                 createPaymentIntent({
                     variables: {
                         input,
@@ -140,7 +137,6 @@ const Checkout = () => {
             <section id="breadcrums" className="px-4">
                 <div className="lg:py-14 py-6 container mx-auto">
                     <h2 className="md:text-2xl text-lg font-bold md:mb-4 mb-2">Checkout</h2>
-                    {/* <BreadCrumbs rootLink="Ecommerce" /> */}
                 </div>
             </section>
 

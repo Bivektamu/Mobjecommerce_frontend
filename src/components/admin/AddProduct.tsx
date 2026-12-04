@@ -43,21 +43,6 @@ const initial: ProductInput = {
     category: '',
 }
 
-// const initial: ProductInput = {
-//     title: '',
-//     sku: '',
-//     price: null,
-//     imgs: [],
-//     slug: '',
-//     colors: [],
-//     stockStatus: false,
-//     sizes: [],
-//     quantity: null,
-//     description: '',
-//     featured: false,
-//     category: ''
-// }
-
 const MAX_FILE_SIZE = 1
 
 const AddProduct = () => {

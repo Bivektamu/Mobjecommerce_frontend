@@ -21,8 +21,6 @@ const AccountDetails = () => {
         return <ProgressLoader />
     }
 
-    // console.log(userDetails)
-
     return (
         <>
             <Helmet>

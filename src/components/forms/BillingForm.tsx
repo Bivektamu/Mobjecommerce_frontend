@@ -80,7 +80,6 @@ const BillingForm = ({ setBilling, closeModal, email }: Props) => {
                 postcode: '',
             }))
         } else if (Number(e.target.value)) {
-            // console.log('asdf')
             setFormData((prev) => ({
                 ...prev,
                 postcode: e.target.value,
