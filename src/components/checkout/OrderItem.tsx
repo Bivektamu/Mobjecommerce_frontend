@@ -21,7 +21,11 @@ const OrderItem = ({ item }: Props) => {
     return (
         <div className="flex items-center justify-between gap-4">
             <div className="flex items-center capitalize">
-                <img src={product.imgs[0].url} className="size-28 object-cover" />
+                <img
+                    src={product.imgs[0].url}
+                    alt={product.title}
+                    className="size-28 object-cover"
+                />
                 <div className="text-xs">
                     <p className="font-medium text-sm">{product.title}</p>
                     <span className="text-slate-600">Size: {item.size}</span>

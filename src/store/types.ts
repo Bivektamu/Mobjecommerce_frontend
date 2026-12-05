@@ -1,5 +1,4 @@
 import { JwtPayload } from 'jwt-decode'
-import { Types } from 'mongoose'
 
 export interface Address {
     id: string | null
@@ -184,7 +183,7 @@ export interface QueriedProductImage extends ProductImage {
     __typename?: string
 }
 export interface ProductImageInput {
-    _id: Types.ObjectId
+    _id: string
     img: File
 }
 

@@ -20,11 +20,10 @@ import { IoCloudUploadOutline } from 'react-icons/io5'
 import { v4 } from 'uuid'
 import { addToast } from '../../store/slices/toastSlice'
 
-import { Types } from 'mongoose'
 import { Helmet } from 'react-helmet-async'
 
 interface PrviewImage {
-    id: Types.ObjectId
+    id: string
     src: string
 }
 
@@ -138,7 +137,7 @@ const AddProduct = () => {
                     dispatch(addToast(newToast))
                 } else {
                     const file: ProductImageInput = {
-                        _id: new Types.ObjectId(),
+                        _id: v4(),
                         img: files![i],
                     }
                     val.push(file)
@@ -195,7 +194,7 @@ const AddProduct = () => {
         }))
     }
 
-    const previewHandler = (e: MouseEvent<HTMLButtonElement>, id: Types.ObjectId) => {
+    const previewHandler = (e: MouseEvent<HTMLButtonElement>, id: string) => {
         e.preventDefault()
         e.stopPropagation()
         const updateImgs = [...imgs]
@@ -373,7 +372,11 @@ const AddProduct = () => {
                             <div className="flex gap-x-4 gap-y-8 mt-8 flex-wrap">
                                 {imgPreviews.map((img: PrviewImage) => (
                                     <div key={v4()} className="relative">
-                                        <img className="w-14 h-14 object-cover" src={img.src} />
+                                        <img
+                                            className="w-14 h-14 object-cover"
+                                            src={img.src}
+                                            alt="Image preview"
+                                        />
                                         <button
                                             onClick={(e) => previewHandler(e, img.id)}
                                             type="button"

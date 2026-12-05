@@ -16,12 +16,12 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import { editProduct, getProducts, useProduct } from '../../store/slices/productSlice'
 import { useStoreDispatch } from '../../store'
-import mongoose from 'mongoose'
+import { v4 } from 'uuid'
 import ProgressLoader from '../ui/ProgressLoader'
 import { Helmet } from 'react-helmet-async'
 
 interface PreviewImage {
-    id: mongoose.Types.ObjectId
+    id: string
     src: string
 }
 
@@ -126,7 +126,7 @@ const EditProduct = () => {
             for (let i = 0; i < files!.length; i++) {
                 const file: ProductImageInput = {
                     img: files![i],
-                    _id: new mongoose.Types.ObjectId(),
+                    _id: v4(),
                 }
                 val.push(file)
             }
@@ -183,7 +183,7 @@ const EditProduct = () => {
         }))
     }
 
-    const previewHandler = (e: MouseEvent<HTMLButtonElement>, id: mongoose.Types.ObjectId) => {
+    const previewHandler = (e: MouseEvent<HTMLButtonElement>, id: string) => {
         e.preventDefault()
         e.stopPropagation()
         const updateImgs = [...newImgs]
@@ -517,6 +517,7 @@ const EditProduct = () => {
                                                     <img
                                                         className="w-14 h-14 object-cover"
                                                         src={img.url}
+                                                        alt="Product image"
                                                     />
                                                     <button
                                                         onClick={(e) =>
@@ -532,7 +533,11 @@ const EditProduct = () => {
 
                                     {imgPreviews.map((img: PreviewImage) => (
                                         <div key={img.id as unknown as string} className="relative">
-                                            <img className="w-14 h-14 object-cover" src={img.src} />
+                                            <img
+                                                className="w-14 h-14 object-cover"
+                                                src={img.src}
+                                                alt="Image preview"
+                                            />
                                             <button
                                                 onClick={(e) => previewHandler(e, img.id)}
                                                 type="button"

@@ -51,6 +51,7 @@ const Search = ({ data }: Props) => {
                 value={text}
                 onChange={changeHandler}
                 placeholder="Search products"
+                aria-label="Search products"
             />
             {filteredDataList.length > 0 && (
                 <div

@@ -52,6 +52,7 @@ const UserAvatar = ({ id }: Props) => {
         <img
             className="w-10 h-10 rounded-full block"
             src={gravatar.url(email, { s: '200', r: 'pg', d: 'mp' })}
+            alt="User avatar"
         />
     )
 }

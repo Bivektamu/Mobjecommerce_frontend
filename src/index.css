@@ -10,6 +10,12 @@ body {
     font-family: 'Inter', sans-serif;
 }
 
+/* Keep a clearly visible keyboard focus ring (WCAG 2.4.7). */
+:focus-visible {
+    outline: 2px solid #0e1422;
+    outline-offset: 2px;
+}
+
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {

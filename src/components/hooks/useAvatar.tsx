@@ -10,6 +10,7 @@ const useAvatar = () => {
             <img
                 className="w-full h-full object-cover"
                 src={gravatar.url(avatarEmail, { s: '200', r: 'pg', d: 'mp' })}
+                alt="User avatar"
             />
         ) : (
             <AvatarPlaceholder />

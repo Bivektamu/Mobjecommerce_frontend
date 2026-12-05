@@ -31,7 +31,7 @@ const WishListItem = ({ item, removeFromWishList }: Props) => {
                 ) : (
                     <img
                         src={product.imgs[0].url}
-                        alt="UTRAANET Black"
+                        alt={product.title}
                         className="w-36 md:w-20 h-auto md:h-20 object-contain"
                     />
                 )}

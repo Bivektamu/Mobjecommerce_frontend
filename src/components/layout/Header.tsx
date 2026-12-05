@@ -60,6 +60,7 @@ const Header = () => {
             <nav className="container mx-auto  flex justify-between flex-wrap items-center">
                 <Logo />
                 <div
+                    id="primary-navigation"
                     className={`flex h-[100%] text-3xl lg:text-base items-center justify-center pb-[75px]  gap-6 fixed lg:static flex-col lg:flex-row w-full lg:w-fit bg-inherit lg:bg-none  left-0 p-4 lg:p-0 z-20 transition-all duration-700 ease-in-out top-[75px] origin-top lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-[100%]'}`}
                 >
                     {/* dynamically add active class */}
@@ -92,11 +93,16 @@ const Header = () => {
                     </div>
 
                     <CustomNavLink to="/cart" cssClass="text-2xl">
-                        <GiShoppingCart />
+                        <GiShoppingCart aria-hidden="true" />
+                        <span className="sr-only">Cart</span>
                     </CustomNavLink>
 
                     <div className="relative group">
-                        <button className="block rounded-full w-8 h-8 overflow-hidden">
+                        <button
+                            type="button"
+                            aria-label="Open account menu"
+                            className="block rounded-full w-8 h-8 overflow-hidden"
+                        >
                             {avatar}
                         </button>
                         <div className="absolute top-8 -left-2 md:left-0  bg-white w-max rounded shadow-md z-30 flex flex-col group-hover:visible invisible">
@@ -138,6 +144,9 @@ const Header = () => {
                     <button
                         type="button"
                         id="burger-menu"
+                        aria-label="Toggle navigation menu"
+                        aria-expanded={isOpen}
+                        aria-controls="primary-navigation"
                         className={`lg:hidden ${isOpen ? 'active' : ''}`}
                         onClick={() => setIsOpen(!isOpen)}
                     >

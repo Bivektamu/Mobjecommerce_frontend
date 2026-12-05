@@ -53,6 +53,8 @@ const ToastCard = ({ toast }: Props) => {
 
     return (
         <motion.div
+            role="status"
+            aria-live="polite"
             initial={{ x: '100%' }}
             animate={{ x: -10 }}
             exit={{
@@ -73,7 +75,12 @@ const ToastCard = ({ toast }: Props) => {
             <span
                 className={`w-[102%] absolute h-[4px] bottom-0 -left-1 animate-toast-bar ${spanC}`}
             ></span>
-            <button className="w-4 h-4 relative" onClick={clickHandler}>
+            <button
+                type="button"
+                aria-label="Dismiss notification"
+                className="w-4 h-4 relative"
+                onClick={clickHandler}
+            >
                 <Close classN="bg-white" />
             </button>
         </motion.div>

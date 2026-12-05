@@ -56,7 +56,9 @@ Environment variables are read through `import.meta.env.VITE_*`. The `.env` file
 - Show user feedback through the Redux toast system, not ad hoc alerts.
 - Protect admin routes by checking the user role against `Role.ADMIN` in a route wrapper.
 - Store the access token in memory only, see `src/auth/tokenManager.ts`. The refresh token lives in an httpOnly cookie.
-- Write tests with Vitest and React Testing Library, named `*.test.ts` or `*.test.tsx` and placed next to the code they cover. Smoke tests seed a real Redux store; the Apollo client and mongoose are stubbed globally in `src/test/setup.ts`, so tests never touch the network.
+- Write tests with Vitest and React Testing Library, named `*.test.ts` or `*.test.tsx` and placed next to the code they cover. Smoke tests seed a real Redux store; the Apollo client is stubbed globally in `src/test/setup.ts`, so tests never touch the network.
+- Keep customer flows accessible: icon only controls need an `aria-label`, images need an `alt` (empty when decorative), modals use `role="dialog"` with `aria-modal`, and toasts announce through `role="status"`. Keep the visible `:focus-visible` ring defined in `src/index.css`.
+- The frontend does not depend on server or database libraries such as `mongoose`. Product image input ids (`ProductImageInput._id`) are plain strings generated with `uuid`; do not reintroduce `Types.ObjectId`.
 
 ## Context files
 

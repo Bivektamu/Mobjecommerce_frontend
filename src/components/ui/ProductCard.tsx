@@ -14,7 +14,7 @@ const ProductCard = ({ item }: Props) => {
             >
                 <img
                     src={item.imgs[0].url}
-                    alt=""
+                    alt={item.title}
                     className="w-3/5 group-hover:scale-125 transition-all"
                 />
             </CustomNavLink>

@@ -22,8 +22,15 @@ const Modal = ({ children, close, isOpen }: Props) => {
     if (!portalRoot || !isOpen) return null
     return createPortal(
         <section className="w-full h-dvh fixed top-0 left-0 bg-black/30 z-50 flex items-center justify-center px-4 py-8 ">
-            <div className="px-4 py-8 md:p-12 bg-white rounded-lg w-full md:w-[500px] max-w-full text-center relative max-h-full overflow-auto">
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Dialog"
+                className="px-4 py-8 md:p-12 bg-white rounded-lg w-full md:w-[500px] max-w-full text-center relative max-h-full overflow-auto"
+            >
                 <button
+                    type="button"
+                    aria-label="Close dialog"
                     className="size-3 md:size-6 absolute right-2 md:right-4 top-4"
                     onClick={close}
                 >

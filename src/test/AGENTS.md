@@ -8,7 +8,7 @@ Vitest runs the test suite in a jsdom environment with React Testing Library, je
 
 | File | Owns |
 |---|---|
-| `src/test/setup.ts` | Vitest setup file: imports jest-dom, mocks `mongoose` and `src/data/client`, cleans up DOM and mocks after each test |
+| `src/test/setup.ts` | Vitest setup file: imports jest-dom, mocks `src/data/client`, cleans up DOM and mocks after each test |
 | `src/test/test-utils.tsx` | Shared store and render helpers plus sample fixtures |
 | `src/test/apolloClientMock.ts` | The one shared Apollo client mock returned by `setup.ts` |
 
@@ -25,15 +25,15 @@ Vitest runs the test suite in a jsdom environment with React Testing Library, je
 - Seed the store with the state the component needs and set the relevant slice status to `Status.FULFILLED` so a mount effect does not trigger a fetch.
 - Where a thunk or query must run, mock `@apollo/client` with `vi.mock` inside the test file.
 - Reuse the shared fixtures (`sampleProduct`, `sampleCartItem`, `guestAuth`, `customerAuth`) from `src/test/test-utils.tsx` instead of repeating seed objects.
-- The global setup stubs `mongoose` and the Apollo client, so unit tests never hit the network.
+- The global setup stubs the Apollo client, so unit tests never hit the network.
 
 ## Gotchas
 
 - The test config lives in `vitest.config.ts`, separate from `vite.config.ts`, so the app build never depends on test tooling.
 - `setup.ts` mocks `src/data/client` for the whole suite; do not expect real client calls in a test.
 - Vitest runs with `isolate: false`, so a mock module can be cached across test files. Define shared mocks as singletons: the Apollo client mock lives in `src/test/apolloClientMock.ts` and setup returns it, so tests and thunks observe the same `vi.fn()`s.
+- Only one test file may own the `@apollo/client` mock. With `isolate: false` the mock is cached across files, so a per-file `useQuery` mock can end up returning another file's stubbed value. Keep a single `@apollo/client` mock, or share one singleton, instead of adding a second `vi.mock('@apollo/client')`.
 - Modals render through a portal into `#root`; reset `document.body.innerHTML` in a `beforeEach` before asserting on modal content.
-- jsdom cannot load the real `mongoose` package; keep its mock in `src/test/setup.ts` rather than per test file.
 
 ## Related ADRs
 

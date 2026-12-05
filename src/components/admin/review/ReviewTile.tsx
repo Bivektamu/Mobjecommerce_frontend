@@ -68,7 +68,11 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-table-reviews px-4 xl:px-8 py-8 lg:py-4 lg:border-b-[1px] items-center gap-x-8 gap-y-2 bg-white rounded shadow lg:rounded-none lg:shadow-none">
             <div className="flex justify-center">
-                <img src={product?.imgs[0].url as string} className="w-1/2 lg:w-16" />
+                <img
+                    src={product?.imgs[0].url as string}
+                    alt={product?.title}
+                    className="w-1/2 lg:w-16"
+                />
             </div>
             <div className="grid gap-4  grid-cols-3 ">
                 <span className="font-semibold text-slate-500  text-xs md:text-sm block lg:hidden">
