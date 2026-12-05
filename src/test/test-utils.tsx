@@ -5,11 +5,13 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { render, RenderOptions } from '@testing-library/react'
-import authReducer from '../store/slices/authSlice'
+import authReducer, { sessionExpired } from '../store/slices/authSlice'
 import toastReducer from '../store/slices/toastSlice'
 import userReducer from '../store/slices/userSlice'
 import productReducer from '../store/slices/productSlice'
 import cartReducer from '../store/slices/cartSlice'
+import { createAppListenerMiddleware } from '../store/listeners'
+import { onSessionExpired } from '../auth/authEvents'
 import {
     Auth,
     Cart,
@@ -61,10 +63,19 @@ export const createTestStore = (preloadedState?: Partial<RootState>) => {
     const state = preloadedState
         ? mergeRootState(makeDefaultRootState(), preloadedState)
         : makeDefaultRootState()
-    return configureStore({
+    const listenerMiddleware = createAppListenerMiddleware()
+    const store = configureStore({
         reducer: rootReducer,
         preloadedState: state,
+        middleware: (getDefaultMiddleware) =>
+            getDefaultMiddleware().prepend(listenerMiddleware.middleware),
     })
+
+    onSessionExpired(() => {
+        store.dispatch(sessionExpired())
+    })
+
+    return store
 }
 
 export type TestStore = ReturnType<typeof createTestStore>

@@ -1,10 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit'
-import austSlice from './slices/authSlice'
+import austSlice, { sessionExpired } from './slices/authSlice'
 import { useDispatch } from 'react-redux'
 import toastSlice from './slices/toastSlice'
 import productSlice from './slices/productSlice'
 import userSlice from './slices/userSlice'
 import cartSlice from './slices/cartSlice'
+import { createAppListenerMiddleware } from './listeners'
+import { onSessionExpired } from '../auth/authEvents'
+
+const listenerMiddleware = createAppListenerMiddleware()
 
 export const Store = configureStore({
     reducer: {
@@ -14,6 +18,12 @@ export const Store = configureStore({
         products: productSlice,
         cart: cartSlice,
     },
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware().prepend(listenerMiddleware.middleware),
+})
+
+onSessionExpired(() => {
+    Store.dispatch(sessionExpired())
 })
 
 type StoreDispatch = typeof Store.dispatch

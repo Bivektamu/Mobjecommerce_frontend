@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getAuthStatus, logInUser, logOutUser } from './authSlice'
+import { getAuthStatus, logInUser, logOutUser, sessionExpired } from './authSlice'
 import { createTestStore } from '../../test/test-utils'
 import { getAccessToken } from '../../auth/tokenManager'
 import { ErrorCode, Role, Status } from '../types'
@@ -102,5 +102,30 @@ describe('auth slice', () => {
         store.dispatch(logInUser.pending('request-id', loginArgs))
         expect(store.getState().auth.status).toBe(Status.PENDING)
         expect(store.getState().auth.error).toBeNull()
+    })
+
+    // covers: AC-9
+    it('signs out and records an authentication error on sessionExpired', () => {
+        const store = createTestStore()
+        store.dispatch(
+            logInUser.fulfilled(
+                {
+                    isLoggedIn: true,
+                    user: { id: 'u1', role: Role.CUSTOMER },
+                    accessToken: 'token-123',
+                },
+                'request-id',
+                loginArgs,
+            ),
+        )
+
+        store.dispatch(sessionExpired())
+
+        const auth = store.getState().auth
+        expect(auth.isLoggedIn).toBe(false)
+        expect(auth.user).toBeNull()
+        expect(auth.status).toBe(Status.REJECTED)
+        expect(auth.error?.code).toBe(ErrorCode.NOT_AUTHENTICATED)
+        expect(getAccessToken()).toBeNull()
     })
 })

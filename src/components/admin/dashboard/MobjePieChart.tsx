@@ -21,11 +21,21 @@ const COLOR_PALETTES = [
     'rgba(147,197,253, 0.5)', // light blue
 ]
 
+interface OrdersByCategoryData {
+    ordersByCategory: {
+        count: number
+        category: string
+    }[]
+}
+
 const MobjePieChart = () => {
     const dispatch = useStoreDispatch()
-    const { data, error, loading, stopPolling } = useQuery(GET_ORDERS_BY_CATEGORY, {
-        pollInterval: 5000,
-    })
+    const { data, error, loading, stopPolling } = useQuery<OrdersByCategoryData>(
+        GET_ORDERS_BY_CATEGORY,
+        {
+            pollInterval: 5000,
+        },
+    )
 
     useEffect(() => {
         return () => stopPolling()
@@ -48,7 +58,7 @@ const MobjePieChart = () => {
         )
     }
 
-    const ordersByCategory = data?.ordersByCategory
+    const ordersByCategory = data?.ordersByCategory ?? []
 
     return (
         <div className="xl:col-span-3 col-span-full bg-white rounded-xl shadow">
@@ -74,12 +84,9 @@ const MobjePieChart = () => {
                             // innerRadius={70}
                             label={{ fontSize: 10 }}
                         >
-                            {
-                                // eslint-disable-next-line
-                                ordersByCategory.map((_: any, index: number) => (
-                                    <Cell key={`cell-${index}`} fill={COLOR_PALETTES[index]} />
-                                ))
-                            }
+                            {ordersByCategory.map((_, index) => (
+                                <Cell key={`cell-${index}`} fill={COLOR_PALETTES[index]} />
+                            ))}
                         </Pie>
 
                         <Tooltip contentStyle={{ fontSize: 10, textTransform: 'capitalize' }} />

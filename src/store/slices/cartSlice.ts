@@ -14,27 +14,22 @@ const cartSlice = createSlice({
         addToCart: (state, action) => {
             state.cart.push(action.payload)
             state.action = Action.ADD
-            localStorage.setItem('cart', JSON.stringify(state.cart))
         },
         removeFromCart: (state, action) => {
             state.cart = state.cart.filter((cartItem) => cartItem.id !== action.payload)
-            localStorage.setItem('cart', JSON.stringify(state.cart))
         },
 
         updateCartQuantity: (state, action) => {
             const cart = state.cart.find((cart) => cart.id === action.payload.id)
             if (cart) cart.quantity = action.payload.quantity
             state.action = Action.EDIT
-            localStorage.setItem('cart', JSON.stringify(state.cart))
         },
         upDateCart: (state, action) => {
             state.cart = action.payload
-            localStorage.setItem('cart', JSON.stringify(state.cart))
         },
         deleteCart: (state, action) => {
             const carts = state.cart.filter((cart) => cart.id !== action.payload)
             state.cart = carts
-            localStorage.setItem('cart', JSON.stringify(state.cart))
         },
         deleteCartByCustomerId: (state, action) => {
             let carts = state.cart
@@ -44,7 +39,6 @@ const cartSlice = createSlice({
                 carts = state.cart.filter((cart) => cart.userId !== action.payload)
             }
             state.cart = carts
-            localStorage.setItem('cart', JSON.stringify(state.cart))
         },
         resetCartAction: (state) => {
             state.action = null

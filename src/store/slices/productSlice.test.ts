@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { addProduct, deleteProduct, getProducts } from './productSlice'
+import { describe, expect, it, vi } from 'vitest'
+import { addProduct, deleteProduct, editProduct, getProducts } from './productSlice'
 import { createTestStore, sampleProduct } from '../../test/test-utils'
 import { Action, ErrorCode, Status } from '../types'
-import type { ProductInput } from '../types'
+import type { ProductEditInput, ProductInput } from '../types'
+import client from '../../data/client'
 
 const productForm: ProductInput = {
     title: 'New Hoodie',
@@ -61,5 +62,62 @@ describe('product slice', () => {
         store.dispatch(deleteProduct.fulfilled({ success: true }, 'request-id', 'p1'))
 
         expect(store.getState().products.action).toBe(Action.DELETE)
+    })
+
+    it('never resets the whole Apollo store on a product mutation', () => {
+        const store = createTestStore()
+        const added = sampleProduct({ id: 'p9' })
+        const editInput = { ...added, oldImgs: [], newImgs: [] } as ProductEditInput
+
+        store.dispatch(getProducts.fulfilled([added], 'request-id', undefined))
+        store.dispatch(addProduct.fulfilled(added, 'request-id', productForm))
+        store.dispatch(editProduct.fulfilled(added, 'request-id', editInput))
+        store.dispatch(deleteProduct.fulfilled({ success: true }, 'request-id', added.id))
+
+        expect(client.resetStore).not.toHaveBeenCalled()
+    })
+
+    it('fetches products with a network only policy', async () => {
+        const store = createTestStore()
+        const product = sampleProduct()
+        vi.mocked(client.query).mockResolvedValue({ data: { products: [product] } } as never)
+
+        await store.dispatch(getProducts())
+
+        expect(client.query).toHaveBeenCalledWith(
+            expect.objectContaining({ fetchPolicy: 'network-only' }),
+        )
+    })
+
+    it('evicts the deleted product and collects garbage', async () => {
+        const store = createTestStore()
+        vi.mocked(client.mutate).mockResolvedValue({
+            data: { deleteProduct: { success: true } },
+        } as never)
+
+        await store.dispatch(deleteProduct('p1'))
+
+        expect(client.cache.evict).toHaveBeenCalledWith({ id: 'Product:p1' })
+        expect(client.cache.gc).toHaveBeenCalledTimes(1)
+    })
+
+    // covers: AC-7
+    it('updates the edited product in place instead of appending a duplicate', () => {
+        const store = createTestStore({
+            products: {
+                status: Status.FULFILLED,
+                error: null,
+                products: [sampleProduct()],
+                action: null,
+            },
+        })
+        const edited = sampleProduct({ title: 'Updated Tee' })
+        const editInput = { ...edited, oldImgs: [], newImgs: [] } as ProductEditInput
+
+        store.dispatch(editProduct.fulfilled(edited, 'request-id', editInput))
+
+        const products = store.getState().products.products
+        expect(products).toHaveLength(1)
+        expect(products[0].title).toBe('Updated Tee')
     })
 })

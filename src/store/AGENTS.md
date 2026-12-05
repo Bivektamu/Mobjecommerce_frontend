@@ -7,6 +7,7 @@ Redux Toolkit slices hold client state. Slices live in `src/store/slices/`. Shar
 ## Structure
 
 - `src/store/index.ts` configures the store and exports the typed `useStoreDispatch` hook.
+- `src/store/listeners.ts` the listener middleware factory that performs every external write: access token, cart localStorage, and the cache reset on `sessionExpired`.
 - `src/store/slices/authSlice.ts` auth state and async auth thunks.
 - `src/store/slices/userSlice.ts` user and user list state.
 - `src/store/slices/productSlice.ts` product list and admin product mutations.
@@ -25,3 +26,7 @@ Redux Toolkit slices hold client state. Slices live in `src/store/slices/`. Shar
 - Export a selector hook from each slice, for example `useAuth` or `useProduct`, using `useSelector`.
 - Dispatch with the typed `useStoreDispatch` hook from `src/store/index.ts`.
 - Put new state types in `src/store/types.ts`, not in the slice file.
+- Keep reducers pure. Never call `client.resetStore`, `setAccessToken`, or `localStorage.setItem` inside a slice. External writes live only in the listener middleware from `src/store/listeners.ts`.
+- The listener middleware is wired into both the real store and `createTestStore`, so slice tests get token, cart persistence, and `sessionExpired` behavior without mocking Apollo.
+- `sessionExpired` clears auth state; the listener clears the token and resets the Apollo cache. The cart is intentionally preserved.
+- `getProducts` reads with `fetchPolicy: 'network-only'`. `deleteProduct` evicts `Product:<id>` and calls `cache.gc()` instead of resetting the whole cache.

@@ -14,13 +14,11 @@ import {
     LOGIN_GOOGLE_USER,
     LOGIN_USER,
     LOGOUT_USER,
-    REFRESH_TOKEN,
 } from '../../data/mutation/auth.mutation'
 import { GET_AUTH } from '../../data/query/auth.query'
 import { useSelector } from 'react-redux'
 import { ApolloError } from '@apollo/client'
 import { stripTypename } from '@apollo/client/utilities'
-import { setAccessToken } from '../../auth/tokenManager'
 
 const initialState: Auth = {
     isLoggedIn: false,
@@ -232,19 +230,6 @@ export const getAuthStatus = createAsyncThunk<
         if (err instanceof ApolloError) {
             const error = err.graphQLErrors[0]
             if (error) {
-                if (error.extensions.code === ErrorCode.NOT_AUTHENTICATED) {
-                    const response = await client.mutate({
-                        mutation: REFRESH_TOKEN,
-                    })
-                    const refreshToken = response?.data?.refreshToken
-                    if (refreshToken) {
-                        setAccessToken(refreshToken.accessToken)
-                        return {
-                            isLoggedIn: true,
-                            user: refreshToken.user,
-                        }
-                    }
-                }
                 return rejectWithValue({
                     message: error.message as string,
                     code: error.extensions.code as ErrorCode,
@@ -268,7 +253,17 @@ export const getAuthStatus = createAsyncThunk<
 const authSlice = createSlice({
     name: 'auth',
     initialState,
-    reducers: {},
+    reducers: {
+        sessionExpired: (state: Auth) => {
+            state.isLoggedIn = false
+            state.user = null
+            state.status = Status.REJECTED
+            state.error = {
+                message: 'Session expired',
+                code: ErrorCode.NOT_AUTHENTICATED,
+            }
+        },
+    },
     extraReducers: (builder) => {
         builder
             .addCase(loginAdmin.pending, (state: Auth) => {
@@ -279,7 +274,6 @@ const authSlice = createSlice({
                 state.status = Status.FULFILLED
                 state.error = null
                 state.user = stripTypename(action.payload.user)
-                setAccessToken(action.payload.accessToken!)
                 state.isLoggedIn = action.payload.isLoggedIn
             })
             .addCase(loginAdmin.rejected, (state: Auth, action) => {
@@ -287,7 +281,6 @@ const authSlice = createSlice({
                 state.isLoggedIn = false
                 state.user = null
                 state.error = action.payload as ResponseError
-                setAccessToken(null)
             })
 
             .addCase(logInUser.pending, (state: Auth) => {
@@ -298,7 +291,6 @@ const authSlice = createSlice({
                 state.status = Status.FULFILLED
                 state.isLoggedIn = action.payload.isLoggedIn
                 state.user = stripTypename(action.payload.user)
-                setAccessToken(action.payload.accessToken!)
 
                 state.error = null
             })
@@ -307,7 +299,6 @@ const authSlice = createSlice({
                 state.isLoggedIn = false
                 state.user = null
                 state.error = action.payload as ResponseError
-                setAccessToken(null)
             })
 
             .addCase(logOutUser.pending, (state: Auth) => {
@@ -318,7 +309,6 @@ const authSlice = createSlice({
                 state.status = Status.FULFILLED
                 state.isLoggedIn = action.payload.isLoggedIn
                 state.user = null
-                setAccessToken(null)
                 state.error = null
             })
             .addCase(logOutUser.rejected, (state: Auth, action) => {
@@ -326,7 +316,6 @@ const authSlice = createSlice({
                 state.isLoggedIn = false
                 state.user = null
                 state.error = action.payload as ResponseError
-                setAccessToken(null)
             })
 
             .addCase(logInGoogleUser.pending, (state: Auth) => {
@@ -337,7 +326,6 @@ const authSlice = createSlice({
                 state.status = Status.FULFILLED
                 state.isLoggedIn = action.payload.isLoggedIn
                 state.user = stripTypename(action.payload.user)
-                setAccessToken(action.payload.accessToken!)
                 state.error = null
             })
             .addCase(logInGoogleUser.rejected, (state: Auth, action) => {
@@ -345,7 +333,6 @@ const authSlice = createSlice({
                 state.isLoggedIn = false
                 state.user = null
                 state.error = action.payload as ResponseError
-                setAccessToken(null)
             })
 
             .addCase(getAuthStatus.pending, (state: Auth) => {
@@ -363,10 +350,11 @@ const authSlice = createSlice({
                 state.isLoggedIn = false
                 state.user = null
                 state.error = action.payload as ResponseError
-                setAccessToken(null)
             })
     },
 })
+
+export const { sessionExpired } = authSlice.actions
 
 export default authSlice.reducer
 export const useAuth = () => useSelector((state: RootState) => state.auth)

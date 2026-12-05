@@ -5,9 +5,9 @@ import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 import { getAccessToken, setAccessToken } from '../auth/tokenManager'
 import { REFRESH_TOKEN } from './mutation/auth.mutation'
 import { ErrorCode } from '../store/types'
+import { emitSessionExpired } from '../auth/authEvents'
+import { createRefreshManager } from '../auth/refreshManager'
 
-let isRefreshing = false
-let pending: (() => void)[] = []
 const uri = import.meta.env.PROD ? import.meta.env.VITE_PROD_URI : import.meta.env.VITE_DEV_URI
 
 // used only for refresh
@@ -17,6 +17,22 @@ const refreshClient = new ApolloClient({
     cache: new InMemoryCache(),
 })
 
+const refreshAccessToken = async (): Promise<void> => {
+    const response = await refreshClient.mutate({ mutation: REFRESH_TOKEN })
+    const newAccessToken = response.data?.refreshToken?.accessToken
+    if (!newAccessToken) {
+        throw new Error('Refresh did not return an access token')
+    }
+    setAccessToken(newAccessToken)
+}
+
+// One refresh path for the whole app. If it fails the token is cleared, every
+// queued request rejects instead of hanging, and the store is told to sign out.
+const refreshManager = createRefreshManager(refreshAccessToken, () => {
+    setAccessToken(null)
+    emitSessionExpired()
+})
+
 const errorLink = onError(({ graphQLErrors, operation, forward }) => {
     const unauthenticated = graphQLErrors?.some(
         (err) => err.extensions?.code === ErrorCode.NOT_AUTHENTICATED,
@@ -24,30 +40,7 @@ const errorLink = onError(({ graphQLErrors, operation, forward }) => {
 
     if (!unauthenticated) return
 
-    if (!isRefreshing) {
-        isRefreshing = true
-
-        return fromPromise(
-            refreshClient
-                .mutate({ mutation: REFRESH_TOKEN })
-                .then((res) => {
-                    const newAccessToken = res.data?.refreshToken?.accessToken
-                    setAccessToken(newAccessToken)
-
-                    isRefreshing = false
-                    pending.forEach((cb) => cb())
-                    pending = []
-                })
-                .catch(() => {
-                    setAccessToken(null)
-                    isRefreshing = false
-                }),
-        ).flatMap(() => forward(operation))
-    }
-
-    return fromPromise(new Promise<void>((resolve) => pending.push(resolve))).flatMap(() =>
-        forward(operation),
-    )
+    return fromPromise(refreshManager.run()).flatMap(() => forward(operation))
 })
 
 const authLink = setContext((_, { headers }) => {

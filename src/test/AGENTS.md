@@ -10,6 +10,7 @@ Vitest runs the test suite in a jsdom environment with React Testing Library, je
 |---|---|
 | `src/test/setup.ts` | Vitest setup file: imports jest-dom, mocks `mongoose` and `src/data/client`, cleans up DOM and mocks after each test |
 | `src/test/test-utils.tsx` | Shared store and render helpers plus sample fixtures |
+| `src/test/apolloClientMock.ts` | The one shared Apollo client mock returned by `setup.ts` |
 
 ## Commands
 
@@ -30,6 +31,7 @@ Vitest runs the test suite in a jsdom environment with React Testing Library, je
 
 - The test config lives in `vitest.config.ts`, separate from `vite.config.ts`, so the app build never depends on test tooling.
 - `setup.ts` mocks `src/data/client` for the whole suite; do not expect real client calls in a test.
+- Vitest runs with `isolate: false`, so a mock module can be cached across test files. Define shared mocks as singletons: the Apollo client mock lives in `src/test/apolloClientMock.ts` and setup returns it, so tests and thunks observe the same `vi.fn()`s.
 - Modals render through a portal into `#root`; reset `document.body.innerHTML` in a `beforeEach` before asserting on modal content.
 - jsdom cannot load the real `mongoose` package; keep its mock in `src/test/setup.ts` rather than per test file.
 

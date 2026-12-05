@@ -26,7 +26,20 @@ export const EDIT_PRODUCT = gql`
         editProduct(input: $input) {
             id
             title
+            slug
             description
+            colors
+            sizes
+            price
+            quantity
+            imgs {
+                id
+                url
+            }
+            category
+            sku
+            stockStatus
+            featured
         }
     }
 `

@@ -26,37 +26,39 @@ const Products = () => {
     }, [dispatch, status])
 
     useEffect(() => {
-        if (action) {
-            let variant: Toast_Vairant = '' as Toast_Vairant,
-                msg = ''
-            switch (action) {
-                case Action.EDIT:
-                    msg = 'Product updated successfully.'
-                    variant = Toast_Vairant.SUCCESS
-                    break
+        if (action !== Action.ADD && action !== Action.EDIT && action !== Action.DELETE) {
+            return
+        }
 
-                case Action.ADD:
-                    msg = 'Product added successfully.'
-                    variant = Toast_Vairant.SUCCESS
-                    break
+        let variant: Toast_Vairant = '' as Toast_Vairant,
+            msg = ''
+        switch (action) {
+            case Action.EDIT:
+                msg = 'Product updated successfully.'
+                variant = Toast_Vairant.SUCCESS
+                break
 
-                case Action.DELETE:
-                    variant = Toast_Vairant.SUCCESS
-                    msg = 'Product deleted successfully.'
-                    break
+            case Action.ADD:
+                msg = 'Product added successfully.'
+                variant = Toast_Vairant.SUCCESS
+                break
 
-                default:
-                    break
+            case Action.DELETE:
+                variant = Toast_Vairant.SUCCESS
+                msg = 'Product deleted successfully.'
+                break
+
+            default:
+                break
+        }
+
+        if (variant) {
+            const newToast: Toast = {
+                id: uuidv4(),
+                variant,
+                msg,
             }
-
-            if (variant) {
-                const newToast: Toast = {
-                    id: uuidv4(),
-                    variant,
-                    msg,
-                }
-                dispatch(addToast(newToast))
-            }
+            dispatch(addToast(newToast))
         }
 
         dispatch(getProducts())

@@ -114,6 +114,9 @@ export const deleteProduct = createAsyncThunk<
             variables: { deleteProductId: id },
         })
 
+        client.cache.evict({ id: `Product:${id}` })
+        client.cache.gc()
+
         return response.data.deleteProduct
     } catch (err) {
         if (err instanceof ApolloError) {
@@ -147,6 +150,7 @@ export const getProducts = createAsyncThunk<Product[], void, { rejectValue: Resp
         try {
             const response = await client.query({
                 query: GET_PRODUCTS,
+                fetchPolicy: 'network-only',
             })
 
             return response.data.products
@@ -200,7 +204,6 @@ const productSlice = createSlice({
                 state.status = Status.PENDING
             })
             .addCase(addProduct.fulfilled, (state: ProductSlice, action) => {
-                client.resetStore()
                 state.status = Status.FULFILLED
                 state.products.push(action.payload)
                 state.action = Action.ADD
@@ -213,7 +216,6 @@ const productSlice = createSlice({
                 state.status = Status.PENDING
             })
             .addCase(deleteProduct.fulfilled, (state: ProductSlice) => {
-                client.resetStore()
                 state.status = Status.FULFILLED
                 state.action = Action.DELETE
             })
@@ -225,9 +227,15 @@ const productSlice = createSlice({
                 state.status = Status.PENDING
             })
             .addCase(editProduct.fulfilled, (state: ProductSlice, action) => {
-                client.resetStore()
                 state.status = Status.FULFILLED
-                state.products.push(action.payload)
+                const index = state.products.findIndex(
+                    (product) => product.id === action.payload.id,
+                )
+                if (index !== -1) {
+                    state.products[index] = action.payload
+                } else {
+                    state.products.push(action.payload)
+                }
                 state.action = Action.EDIT
             })
             .addCase(editProduct.rejected, (state: ProductSlice, action) => {
