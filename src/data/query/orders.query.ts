@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client'
 
 export const GET_ORDERS = gql`
-    query Orders($limit: Int) {
-        orders(limit: $limit) {
+    query Orders {
+        orders {
             id
             orderNumber
             userId

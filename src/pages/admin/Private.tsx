@@ -22,10 +22,7 @@ const PrivateRoute = () => {
 
     useEffect(() => {
         setIsOpen(false)
-        if (pathname === '/admin' || pathname === '/admin/') {
-            return navigate('/admin/dashboard')
-        }
-    }, [pathname, navigate])
+    }, [pathname])
 
     useEffect(() => {
         if (status === Status.IDLE) {

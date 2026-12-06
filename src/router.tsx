@@ -141,6 +141,10 @@ const router = createBrowserRouter([
                 element: <AdminPrivateRoute />,
                 children: [
                     {
+                        index: true,
+                        element: <Navigate to="dashboard" replace />,
+                    },
+                    {
                         path: 'products',
                         element: <Products />,
                     },

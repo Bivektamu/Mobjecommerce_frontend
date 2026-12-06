@@ -13,7 +13,6 @@ const RecentOrders = () => {
     const dispatch = useStoreDispatch()
 
     const { data, error, loading, stopPolling } = useQuery(GET_ORDERS, {
-        variables: { limit: 10 },
         pollInterval: 5000,
     })
     useEffect(() => {
