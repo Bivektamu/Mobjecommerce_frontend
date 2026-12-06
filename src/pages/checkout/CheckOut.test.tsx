@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import CheckOut from './CheckOut'
 import { createTestStore, customerAuth, TestStore } from '../../test/test-utils'
 import {
@@ -13,6 +13,7 @@ import {
     Role,
     Size,
     Status,
+    Toast_Vairant,
     User,
 } from '../../store/types'
 
@@ -96,6 +97,26 @@ const renderCheckout = (store: TestStore) =>
         </Provider>,
     )
 
+const mockAddressAndProductQueries = (addresses: Address[] = []) => {
+    useQueryMock.mockImplementation((query: { loc?: { source?: { body?: string } } }) => {
+        const body = query?.loc?.source?.body || ''
+        if (body.includes('userAddresses')) {
+            return { data: { userAddresses: addresses }, loading: false }
+        }
+        return {
+            data: {
+                product: {
+                    id: 'p1',
+                    title: 'Classic Tee',
+                    price: 29,
+                    imgs: [{ id: 'img1', url: 'http://example.com/tee.png' }],
+                },
+            },
+            loading: false,
+        }
+    })
+}
+
 describe('Checkout page', () => {
     it('renders the order summary from seeded state', () => {
         useMutationMock.mockReturnValue([vi.fn(), { loading: false }])
@@ -138,5 +159,149 @@ describe('Checkout page', () => {
         expect(screen.getByText('Classic Tee')).toBeInTheDocument()
         expect(screen.getAllByText('$29').length).toBeGreaterThan(0)
         expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    })
+
+    it('creates the payment intent with the customer name and email in billing', async () => {
+        const createPaymentIntent = vi.fn()
+        useMutationMock.mockReturnValue([createPaymentIntent, { loading: false }])
+        useQueryMock.mockImplementation((query: { loc?: { source?: { body?: string } } }) => {
+            const body = query?.loc?.source?.body || ''
+            if (body.includes('userAddresses')) {
+                return { data: { userAddresses: [address] }, loading: false }
+            }
+            return {
+                data: {
+                    product: {
+                        id: 'p1',
+                        title: 'Classic Tee',
+                        price: 29,
+                        imgs: [{ id: 'img1', url: 'http://example.com/tee.png' }],
+                    },
+                },
+                loading: false,
+            }
+        })
+
+        const store = createTestStore({
+            auth: customerAuth({
+                user: { id: 'u1', role: Role.CUSTOMER },
+            }),
+            user: {
+                status: Status.FULFILLED,
+                error: null,
+                users: [],
+                user: customer,
+                action: null,
+            },
+        })
+
+        renderCheckout(store)
+
+        const continueButton = screen.getByRole('button', { name: 'Continue' })
+        await waitFor(() => expect(continueButton).toBeEnabled())
+        fireEvent.click(continueButton)
+
+        await waitFor(() => expect(createPaymentIntent).toHaveBeenCalledTimes(1))
+        expect(createPaymentIntent).toHaveBeenCalledWith(
+            expect.objectContaining({
+                variables: expect.objectContaining({
+                    input: expect.objectContaining({
+                        billingAddress: expect.objectContaining({
+                            name: 'Jane Doe',
+                            email: 'jane@example.com',
+                        }),
+                    }),
+                }),
+            }),
+        )
+    })
+
+    it('keeps Continue disabled while billing has no name or email', async () => {
+        useMutationMock.mockReturnValue([vi.fn(), { loading: false }])
+        mockAddressAndProductQueries([address])
+
+        const store = createTestStore({
+            auth: customerAuth({
+                user: { id: 'u1', role: Role.CUSTOMER },
+            }),
+            user: {
+                status: Status.FULFILLED,
+                error: null,
+                users: [],
+                user: { ...customer, firstName: '', lastName: '', email: '' },
+                action: null,
+            },
+        })
+
+        renderCheckout(store)
+
+        await screen.findByRole('combobox')
+        expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    })
+
+    it('raises a danger toast when the payment intent request fails', () => {
+        let onError: ((error: Error) => void) | undefined
+        useMutationMock.mockImplementation(
+            (_query, options: { onError?: (error: Error) => void }) => {
+                onError = options.onError
+                return [vi.fn(), { loading: false }]
+            },
+        )
+        mockAddressAndProductQueries([address])
+
+        const store = createTestStore({
+            auth: customerAuth({
+                user: { id: 'u1', role: Role.CUSTOMER },
+            }),
+            user: {
+                status: Status.FULFILLED,
+                error: null,
+                users: [],
+                user: customer,
+                action: null,
+            },
+        })
+
+        renderCheckout(store)
+
+        act(() => onError?.(new Error('Your card was declined')))
+
+        expect(store.getState().toasts.toasts[0]).toMatchObject({
+            variant: Toast_Vairant.DANGER,
+            msg: 'Your card was declined',
+        })
+    })
+
+    it('raises a danger toast when the payment intent has no client secret', () => {
+        let onCompleted: ((data: unknown) => void) | undefined
+        useMutationMock.mockImplementation(
+            (_query, options: { onCompleted?: (data: unknown) => void }) => {
+                onCompleted = options.onCompleted
+                return [vi.fn(), { loading: false }]
+            },
+        )
+        mockAddressAndProductQueries([address])
+
+        const store = createTestStore({
+            auth: customerAuth({
+                user: { id: 'u1', role: Role.CUSTOMER },
+            }),
+            user: {
+                status: Status.FULFILLED,
+                error: null,
+                users: [],
+                user: customer,
+                action: null,
+            },
+        })
+
+        renderCheckout(store)
+
+        act(() => onCompleted?.({ createPaymentIntent: {} }))
+
+        expect(store.getState().toasts.toasts[0]).toMatchObject({
+            variant: Toast_Vairant.DANGER,
+            msg: 'Unable to start payment. Please try again.',
+        })
     })
 })

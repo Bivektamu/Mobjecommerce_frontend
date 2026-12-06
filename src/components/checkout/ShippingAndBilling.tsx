@@ -10,6 +10,7 @@ import ShippingForm from '../forms/ShippingForm'
 import Modal from '../layout/Modal'
 import TileLoader from '../ui/TileLoader'
 import { useAuth } from '../../store/slices/authSlice'
+import { useUser } from '../../store/slices/userSlice'
 
 interface Props {
     setCheckOutDetails: React.Dispatch<React.SetStateAction<CheckOutDetails>>
@@ -18,53 +19,64 @@ interface Props {
 
 const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props) => {
     const { user } = useAuth()
+    const { user: userDetails } = useUser()
     const { data, loading } = useQuery(GET_USER_ADDRESSES)
 
     const [modalContent, setModalContent] = useState<ReactElement | null>(null)
 
     const [selectedAddress, setSelectedAddress] = useState<Address | null>(null)
-    const [selectedOption, setSelectedOption] = useState('Choose shipping address')
     const [billingCheck, setBillingCheck] = useState(true)
 
     const { shipping, billing, email } = checkoutDetails
 
+    const userAddresses: Address[] = useMemo(() => {
+        if (data?.userAddresses) {
+            const { userAddresses } = stripTypename(data)
+            return userAddresses as Address[]
+        }
+        return []
+    }, [data])
+
+    const activeAddress = useMemo(() => {
+        if (selectedAddress && userAddresses.some((item) => item.id === selectedAddress.id)) {
+            return selectedAddress
+        }
+        return userAddresses.find((item) => item.setAsDefault) ?? userAddresses[0] ?? null
+    }, [selectedAddress, userAddresses])
+
     useEffect(() => {
         if (billingCheck && shipping) {
-            const { id: _id, label: _label, setAsDefault: _setAsDefault, ...rest } = shipping
-            const billing = rest as BillingDetails
+            const { id: _id, label: _label, ...address } = shipping
+
             setCheckOutDetails((prev) => ({
                 ...prev,
                 billing: {
-                    ...billing,
+                    ...address,
+                    name: userDetails
+                        ? `${userDetails.firstName} ${userDetails.lastName}`.trim()
+                        : 'guest',
+                    email: userDetails?.email ?? email,
                 },
             }))
         } else if (!billingCheck) {
             setCheckOutDetails((prev) => ({ ...prev, billing: null }))
         }
-    }, [shipping, billingCheck, setCheckOutDetails])
-
-    const userAddresses = useMemo(() => {
-        if (data?.userAddresses) {
-            const { userAddresses } = stripTypename(data)
-            if (userAddresses.length > 0) {
-                setSelectedAddress(userAddresses.find((item: Address) => item.setAsDefault))
-                return userAddresses
-            }
-        }
-        return []
-    }, [data])
+    }, [shipping, billingCheck, email, userDetails, setCheckOutDetails])
 
     useEffect(() => {
-        if (selectedAddress) {
-            setSelectedOption(
-                `${selectedAddress.building ? selectedAddress.building + ',' : ''} ${selectedAddress.street}, ${selectedAddress.city}, ${selectedAddress.state}, ${selectedAddress.postcode}, ${selectedAddress.country}`,
-            )
-            setCheckOutDetails((prev) => ({ ...prev, shipping: selectedAddress }))
-        }
-    }, [selectedAddress, setCheckOutDetails])
+        if (!activeAddress) return
+
+        setCheckOutDetails((prev) =>
+            prev.shipping?.id === activeAddress.id ? prev : { ...prev, shipping: activeAddress },
+        )
+    }, [activeAddress, setCheckOutDetails])
 
     const changeHandler = (e: ChangeEvent<HTMLSelectElement>) => {
-        setSelectedAddress(userAddresses[e.target.selectedIndex])
+        const nextAddress = userAddresses.find((address) => address.id === e.target.value)
+
+        if (nextAddress) {
+            setSelectedAddress(nextAddress)
+        }
     }
 
     const addAddressHandler = () => {
@@ -125,16 +137,14 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
                                 <select
                                     id="selectedAddress"
                                     name="selectedAddress"
-                                    defaultValue={selectedOption}
+                                    value={activeAddress?.id ?? ''}
                                     className="border-[1px] outline-none px-3 bg-slate-50 py-2 rounded  md:text-sm text-xs "
                                     onChange={changeHandler}
                                 >
                                     {userAddresses.map((add: Address) => (
-                                        <>
-                                            <option key={add.id}>
-                                                {`${add.building ? add.building + ',' : ''} ${add.street}, ${add.city}, ${add.state}, ${add.postcode}, ${add.country}`}
-                                            </option>
-                                        </>
+                                        <option key={add.id} value={add.id ?? ''}>
+                                            {`${add.building ? add.building + ',' : ''} ${add.street}, ${add.city}, ${add.state}, ${add.postcode}, ${add.country}`}
+                                        </option>
                                     ))}
                                 </select>
                             </div>

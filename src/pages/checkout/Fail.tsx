@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import PageWrapper from '../../components/ui/PageWrapper'
 import BreadCrumbs from '../../components/layout/BreadCrumbs'
 
@@ -88,6 +89,21 @@ const Fail = () => {
                     Oops! There was a problem processing your order. Please review the details and
                     try again.
                 </p>
+
+                <div className="flex gap-4 flex-col sm:flex-row">
+                    <Link
+                        className="border border-black text-black py-3 px-6 rounded text-center cursor-pointer md:text-sm text-xs"
+                        to="/cart"
+                    >
+                        Back to cart
+                    </Link>
+                    <Link
+                        className="bg-black text-white py-3 px-6 rounded text-center cursor-pointer md:text-sm text-xs"
+                        to="/collections"
+                    >
+                        Continue shopping
+                    </Link>
+                </div>
             </section>
         </PageWrapper>
     )

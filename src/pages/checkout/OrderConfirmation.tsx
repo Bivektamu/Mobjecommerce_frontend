@@ -1,17 +1,17 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageWrapper from '../../components/ui/PageWrapper'
 import { useQuery } from '@apollo/client'
 import { GET_ORDER_BY_PAYMENT_INTENT_ID } from '../../data/payment.graphql'
 import Preloader from '../../components/ui/Preloader'
 import { Order_Status, OrderItem as OrderItemType } from '../../store/types'
-import { v4 } from 'uuid'
 import { useStoreDispatch } from '../../store'
 import { LiaSpinnerSolid } from 'react-icons/lia'
 import { deleteCartByCustomerId } from '../../store/slices/cartSlice'
 import { useAuth } from '../../store/slices/authSlice'
 import OrderItem from '../../components/checkout/OrderItem'
 import { Helmet } from 'react-helmet-async'
+import { getEstimatedDelivery } from '../../utils/getEstimatedDelivery'
 
 const OrderConfirmation = () => {
     const dispatch = useStoreDispatch()
@@ -21,6 +21,8 @@ const OrderConfirmation = () => {
     const { user } = useAuth()
 
     const payment_intent_id: string | null = searchParams.get('payment_intent')
+    const redirectStatus = searchParams.get('redirect_status')
+    const resultHandled = useRef(false)
 
     const { data, loading, error, stopPolling, startPolling } = useQuery(
         GET_ORDER_BY_PAYMENT_INTENT_ID,
@@ -32,7 +34,17 @@ const OrderConfirmation = () => {
         },
     )
 
-    useEffect(() => {}, [payment_intent_id])
+    useEffect(() => {
+        if (!payment_intent_id) {
+            navigate('/404', { replace: true })
+        }
+    }, [payment_intent_id, navigate])
+
+    useEffect(() => {
+        if (redirectStatus === 'failed') {
+            navigate('/checkout/fail', { replace: true })
+        }
+    }, [redirectStatus, navigate])
 
     useEffect(() => {
         if (payment_intent_id) {
@@ -43,27 +55,37 @@ const OrderConfirmation = () => {
     }, [payment_intent_id, startPolling, stopPolling])
 
     useEffect(() => {
-        if (
-            data?.orderByPaymentIntent?.status === Order_Status.COMPLETED ||
-            data?.orderByPaymentIntent?.status === Order_Status.FAILED
-        ) {
-            stopPolling()
-            if (data.orderByPaymentIntent.status === Order_Status.FAILED) {
-                // navigate('/checkout/fail')
-                // return
-            } else if (data.orderByPaymentIntent.status === Order_Status.COMPLETED) {
-                dispatch(deleteCartByCustomerId(user?.id || 'guest'))
-            }
+        const status = data?.orderByPaymentIntent?.status
+        if (status !== Order_Status.COMPLETED && status !== Order_Status.FAILED) return
+
+        stopPolling()
+        if (resultHandled.current) return
+        resultHandled.current = true
+
+        if (status === Order_Status.FAILED) {
+            navigate('/checkout/fail', { replace: true })
+            return
         }
+
+        dispatch(deleteCartByCustomerId(user?.id || 'guest'))
     }, [data, stopPolling, dispatch, user, navigate])
 
     useEffect(() => {
         if (error) {
-            return navigate('/404')
+            navigate('/404', { replace: true })
         }
     }, [error, navigate])
 
-    if (loading || !data || data?.orderByPaymentIntent?.status === Order_Status.PENDING)
+    const orderStatus = data?.orderByPaymentIntent?.status
+    const waitingForResult =
+        !payment_intent_id ||
+        redirectStatus === 'failed' ||
+        orderStatus === Order_Status.FAILED ||
+        loading ||
+        !data ||
+        orderStatus === Order_Status.PENDING
+
+    if (waitingForResult)
         return (
             <>
                 <Helmet>
@@ -137,7 +159,10 @@ const OrderConfirmation = () => {
                     <div className="flex gap-8 md:gap-12 flex-col md:flex-row">
                         <div className="lg:w-3/5 w-full">
                             {order.items.map((item: OrderItemType) => (
-                                <OrderItem key={v4()} item={item} />
+                                <OrderItem
+                                    key={`${item.productId}_${item.color}_${item.size}`}
+                                    item={item}
+                                />
                             ))}
                         </div>
                         <div className="lg:w-2/5 w-full border-slate-200 bg-white shadow-xl p-6  rounded-lg">
@@ -152,7 +177,7 @@ const OrderConfirmation = () => {
                             <p className="text-xs font-medium mb-2 tracking-wider uppercase text-slate-400">
                                 estimated delivery
                             </p>
-                            <p className="tex-sm mb-6">Friday, January 18th</p>
+                            <p className="tex-sm mb-6">{getEstimatedDelivery(order.createdAt)}</p>
                             <div className="py-6 border-y text-slate-400 text-sm">
                                 <p className="flex justify-between gap-4 mb-4">
                                     <span>Subtotal</span>

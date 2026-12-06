@@ -18,6 +18,7 @@ export const GET_ORDER_BY_PAYMENT_INTENT_ID = gql`
             total
             subTotal
             tax
+            createdAt
             items {
                 productId
                 color

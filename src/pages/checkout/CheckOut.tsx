@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStoreDispatch } from '../../store/index'
 import { getAuthStatus, useAuth } from '../../store/slices/authSlice'
 import { Elements } from '@stripe/react-stripe-js'
@@ -11,6 +11,7 @@ import {
     OrderInput,
     PaymentIntent,
     Status,
+    Toast_Vairant,
     ValidateSchema,
 } from '../../store/types'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -24,6 +25,8 @@ import { CREATE_PAYMENT_INTENT } from '../../data/payment.graphql'
 import PaymentForm from '../../components/forms/PaymentForm'
 import validateForm from '../../utils/validate'
 import { Helmet } from 'react-helmet-async'
+import { addToast } from '../../store/slices/toastSlice'
+import { v4 } from 'uuid'
 
 const Checkout = () => {
     const dispatch = useStoreDispatch()
@@ -32,7 +35,7 @@ const Checkout = () => {
 
     const navigate = useNavigate()
     const location = useLocation()
-    const clientSecret = useRef<string | null>(null)
+    const [clientSecret, setClientSecret] = useState<string | null>(null)
     const [disabled, setDisabled] = useState(false)
     const [emailError, setEmailError] = useState<string | null>(null)
 
@@ -40,7 +43,29 @@ const Checkout = () => {
 
     const [createPaymentIntent, { loading }] = useMutation(CREATE_PAYMENT_INTENT, {
         onCompleted(data) {
-            clientSecret.current = data.createPaymentIntent.clientSecret
+            const secret: string | undefined = data?.createPaymentIntent?.clientSecret
+
+            if (!secret) {
+                dispatch(
+                    addToast({
+                        id: v4(),
+                        variant: Toast_Vairant.DANGER,
+                        msg: 'Unable to start payment. Please try again.',
+                    }),
+                )
+                return
+            }
+
+            setClientSecret(secret)
+        },
+        onError(error) {
+            dispatch(
+                addToast({
+                    id: v4(),
+                    variant: Toast_Vairant.DANGER,
+                    msg: error.message,
+                }),
+            )
         },
     })
 
@@ -77,15 +102,10 @@ const Checkout = () => {
     const { shipping, billing, items, email } = checkoutDetails
 
     useEffect(() => {
-        if (shipping && billing && !loading) {
-            if (user || email) {
-                setDisabled(false)
-            } else {
-                setDisabled(true)
-            }
-        } else {
-            setDisabled(true)
-        }
+        const billingReady = Boolean(billing?.name && billing?.email)
+        const contactReady = Boolean(user || email)
+
+        setDisabled(loading || !shipping || !billing || !billingReady || !contactReady)
     }, [loading, shipping, billing, email, user])
 
     useEffect(() => {
@@ -108,7 +128,7 @@ const Checkout = () => {
                 if (Object.keys(error).length > 0) return setEmailError(error.email)
             }
 
-            if (!clientSecret.current) {
+            if (!clientSecret) {
                 const input: PaymentIntent = {
                     items,
                     shippingAddress: shipping,
@@ -142,7 +162,7 @@ const Checkout = () => {
 
             <section className="w-full bg-white flex justify-center items-center px-4">
                 <div className="container md:pt-16 pt-8 md:pb-36 pb-16 flex xl:gap-28 gap-10 md:flex-row flex-col">
-                    {!clientSecret.current ? (
+                    {!clientSecret ? (
                         <div className="xl:w-2/3 md:w-1/2 w-full">
                             {!user && (
                                 <div className="mb-8">
@@ -200,7 +220,7 @@ const Checkout = () => {
                             <Elements
                                 stripe={stripePromise}
                                 options={{
-                                    clientSecret: clientSecret.current,
+                                    clientSecret,
                                 }}
                             >
                                 <PaymentForm billing={billing!} total={newOrder.total} />
