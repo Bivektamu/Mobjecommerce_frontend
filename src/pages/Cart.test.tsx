@@ -21,7 +21,7 @@ const cartState = {
         products: [product],
         action: null,
     },
-    cart: { cart: [cartItem], action: null },
+    cart: { cart: [cartItem] },
 }
 
 describe('Cart page', () => {

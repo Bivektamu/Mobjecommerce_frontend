@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import ProductDetails from './ProductDetails'
-import { createTestStore, guestAuth, sampleProduct } from '../../test/test-utils'
-import { Status } from '../../store/types'
+import { createTestStore, guestAuth, sampleCartItem, sampleProduct } from '../../test/test-utils'
+import { Colour, Size, Status } from '../../store/types'
 import type { RootState } from '../../store/types'
 
 const { useQueryMock, useMutationMock } = vi.hoisted(() => ({
@@ -26,17 +26,20 @@ const product = sampleProduct({ description: 'A comfortable cotton t shirt.' })
 
 const renderProductDetails = (preloadedState: Partial<RootState>) => {
     const store = createTestStore(preloadedState)
-    return render(
-        <Provider store={store}>
-            <MemoryRouter initialEntries={['/collections/classic-tee']}>
-                <HelmetProvider>
-                    <Routes>
-                        <Route path="/collections/:slug" element={<ProductDetails />} />
-                    </Routes>
-                </HelmetProvider>
-            </MemoryRouter>
-        </Provider>,
-    )
+    return {
+        store,
+        ...render(
+            <Provider store={store}>
+                <MemoryRouter initialEntries={['/collections/classic-tee']}>
+                    <HelmetProvider>
+                        <Routes>
+                            <Route path="/collections/:slug" element={<ProductDetails />} />
+                        </Routes>
+                    </HelmetProvider>
+                </MemoryRouter>
+            </Provider>,
+        ),
+    }
 }
 
 const productsState = {
@@ -44,6 +47,24 @@ const productsState = {
     error: null,
     products: [product],
     action: null,
+}
+
+const selectVariant = () => {
+    fireEvent.click(
+        document.querySelector('input[name="color"][value="BLACK"]') as HTMLInputElement,
+    )
+    fireEvent.click(document.querySelector('input[name="size"][value="M"]') as HTMLInputElement)
+}
+
+const changeQuantity = (quantity: string) => {
+    fireEvent.change(document.querySelector('input[name="quantity"]') as HTMLInputElement, {
+        target: { value: quantity },
+    })
+}
+
+const submitAddToCart = () => {
+    const button = screen.getByRole('button', { name: /cart/i })
+    fireEvent.submit(button.closest('form') as HTMLFormElement)
 }
 
 describe('Product details page', () => {
@@ -70,5 +91,55 @@ describe('Product details page', () => {
         renderProductDetails({ auth: guestAuth(), products: productsState })
 
         expect(screen.getByText('You might also like')).toBeInTheDocument()
+    })
+
+    it('does not add the product or toast while the form mounts untouched', () => {
+        const { store } = renderProductDetails({
+            auth: guestAuth(),
+            products: productsState,
+        })
+
+        expect(store.getState().cart.cart).toHaveLength(0)
+        expect(store.getState().toasts.toasts).toHaveLength(0)
+    })
+
+    it('adds the selected variant and shows one success toast', () => {
+        const { store } = renderProductDetails({
+            auth: guestAuth(),
+            products: productsState,
+        })
+
+        selectVariant()
+        changeQuantity('3')
+        submitAddToCart()
+
+        expect(store.getState().cart.cart).toEqual([
+            expect.objectContaining({
+                id: 'guest_p1_BLACK_M',
+                productId: 'p1',
+                color: Colour.BLACK,
+                size: Size.MEDIUM,
+                quantity: 3,
+            }),
+        ])
+        expect(store.getState().toasts.toasts).toHaveLength(1)
+        expect(store.getState().toasts.toasts[0].msg).toBe('Product added to cart')
+    })
+
+    it('updates an existing variant in place and shows one update toast', () => {
+        const { store } = renderProductDetails({
+            auth: guestAuth(),
+            products: productsState,
+            cart: { cart: [sampleCartItem()] },
+        })
+
+        selectVariant()
+        changeQuantity('4')
+        submitAddToCart()
+
+        expect(store.getState().cart.cart).toHaveLength(1)
+        expect(store.getState().cart.cart[0].quantity).toBe(4)
+        expect(store.getState().toasts.toasts).toHaveLength(1)
+        expect(store.getState().toasts.toasts[0].msg).toBe('Item updated on cart')
     })
 })

@@ -1,9 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
-import { Link } from 'react-router-dom'
-
 import {
-    Action,
     Cart,
     Colour,
     FormError,
@@ -19,12 +16,7 @@ import getClasses from '../../utils/getClasses'
 import validateForm from '../../utils/validate'
 import SquareLoader from '../ui/SquareLoader'
 import { useAuth } from '../../store/slices/authSlice'
-import {
-    addToCart,
-    resetCartAction,
-    updateCartQuantity,
-    useCart,
-} from '../../store/slices/cartSlice'
+import { addToCart, updateCartQuantity, useCart } from '../../store/slices/cartSlice'
 import { useStoreDispatch } from '../../store'
 import { addToast } from '../../store/slices/toastSlice'
 import LikeButton from '../wishList/LikeButton'
@@ -37,7 +29,7 @@ type Props = {
 const ALL_SIZES = [Size.SMALL, Size.MEDIUM, Size.LARGE, Size.EXTRA_LARGE]
 
 function AddToCartForm({ product }: Props) {
-    const { action, cart } = useCart()
+    const { cart } = useCart()
 
     const dispatch = useStoreDispatch()
     const { user } = useAuth()
@@ -91,30 +83,6 @@ function AddToCartForm({ product }: Props) {
         }
     }, [user, cart, formData.productId])
 
-    useEffect(() => {
-        if (!action) return
-        let msg = ''
-        switch (action) {
-            case Action.ADD:
-                msg = 'Product added to cart'
-                break
-
-            case Action.EDIT:
-                msg = 'Item updated on cart'
-                break
-
-            default:
-                break
-        }
-        const toast: Toast = {
-            id: uuidv4(),
-            variant: Toast_Vairant.SUCCESS,
-            msg: msg,
-        }
-        if (!msg) return
-        dispatch(addToast(toast))
-    }, [action, dispatch])
-
     const { color, size, quantity, productId } = formData
 
     // code to check if item already exists in cart or not
@@ -134,7 +102,6 @@ function AddToCartForm({ product }: Props) {
         if (!product) return
 
         const { name, value } = e.target
-        if (action === Action.ADD) dispatch(resetCartAction())
 
         if (name === 'quantity') {
             if (parseInt(value) > product?.quantity) {
@@ -159,7 +126,6 @@ function AddToCartForm({ product }: Props) {
 
     const rangeHandler = (type: string) => {
         if (!product) return
-        if (action === Action.ADD) dispatch(resetCartAction())
         if (type === '-') {
             if (formData.quantity > 0) {
                 setFormData((prev) => ({
@@ -208,6 +174,12 @@ function AddToCartForm({ product }: Props) {
             return setFormErrors((prev) => ({ ...prev, ...errors }))
         }
 
+        const toast: Toast = {
+            id: uuidv4(),
+            variant: Toast_Vairant.SUCCESS,
+            msg: 'Item updated on cart',
+        }
+
         if (itemExists) {
             dispatch(
                 updateCartQuantity({
@@ -226,7 +198,10 @@ function AddToCartForm({ product }: Props) {
                 ),
             }
             dispatch(addToCart({ ...productToAdd }))
+            toast.msg = 'Product added to cart'
         }
+
+        dispatch(addToast(toast))
 
         setFormData((prev) => ({
             ...prev,
@@ -353,22 +328,13 @@ function AddToCartForm({ product }: Props) {
                 )}
             </fieldset>
 
-            {action === Action.ADD || action === Action.EDIT ? (
-                <Link
-                    to="/cart"
-                    className={`w-[200px]  py-2 px-4 rounded text-center cursor-pointer text-sm bg-black text-white`}
-                >
-                    See In Cart
-                </Link>
-            ) : (
-                <button
-                    type="submit"
-                    className={`w-[200px]  py-2 px-4 rounded text-center cursor-pointer text-sm ${product?.stockStatus ? 'bg-black text-white' : 'pointer-events-none bg-cultured text-slate-500'}`}
-                >
-                    {itemExists ? 'Update ' : 'Add to '}
-                    Cart
-                </button>
-            )}
+            <button
+                type="submit"
+                className={`w-[200px]  py-2 px-4 rounded text-center cursor-pointer text-sm ${product?.stockStatus ? 'bg-black text-white' : 'pointer-events-none bg-cultured text-slate-500'}`}
+            >
+                {itemExists ? 'Update ' : 'Add to '}
+                Cart
+            </button>
 
             {product && <LikeButton productId={product.id} />}
         </form>

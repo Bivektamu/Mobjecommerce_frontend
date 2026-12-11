@@ -20,7 +20,6 @@ const CartItem = ({ cartItem }: Props) => {
     const { products } = useProduct()
 
     const [product, setProduct] = useState<Product | null>(null)
-    const [quantity, setQuantity] = useState<number>(cartItem.quantity)
     const [showModal, setShowModal] = useState(false)
     const [modalContent, setModalContent] = useState<ReactElement | null>(null)
 
@@ -34,15 +33,6 @@ const CartItem = ({ cartItem }: Props) => {
     }, [products, cartItem])
 
     useEffect(() => {
-        dispatch(
-            updateCartQuantity({
-                id: cartItem.id,
-                quantity: quantity || 0,
-            }),
-        )
-    }, [quantity, dispatch, cartItem])
-
-    useEffect(() => {
         if (modalContent) {
             setShowModal(true)
         }
@@ -52,16 +42,25 @@ const CartItem = ({ cartItem }: Props) => {
         e.stopPropagation()
         e.preventDefault()
         if (!product) return
+        let quantity = cartItem.quantity
 
         if (type === '-') {
             if (quantity > 1) {
-                setQuantity(quantity - 1)
+                quantity--
             }
         } else {
             if (quantity < product?.quantity) {
-                setQuantity(quantity + 1)
+                quantity++
             }
         }
+
+        if (quantity !== cartItem.quantity)
+            dispatch(
+                updateCartQuantity({
+                    id: cartItem.id,
+                    quantity,
+                }),
+            )
     }
 
     const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {
@@ -72,7 +71,12 @@ const CartItem = ({ cartItem }: Props) => {
         if (parseInt(e.target.value) > product?.quantity) {
             return
         }
-        setQuantity(parseInt(e.target.value || '1'))
+        dispatch(
+            updateCartQuantity({
+                id: cartItem.id,
+                quantity: parseInt(e.target.value || '1'),
+            }),
+        )
     }
 
     const deleteHandler = (e: MouseEvent<HTMLButtonElement>) => {
@@ -180,7 +184,7 @@ const CartItem = ({ cartItem }: Props) => {
                             <input
                                 type="number"
                                 name="quantity"
-                                value={quantity}
+                                value={cartItem?.quantity}
                                 onChange={changeHandler}
                                 className="w-[30px] text-center outline-none "
                             />

@@ -8,7 +8,6 @@ import Close from '../../components/ui/Close'
 import GridLoader from '../../components/ui/GridLoader'
 import ProductCard from '../../components/ui/ProductCard'
 import SortProducts from '../../components/SortProducts'
-import { resetCartAction, useCart } from '../../store/slices/cartSlice'
 import PageWrapper from '../../components/ui/PageWrapper'
 import { Helmet } from 'react-helmet-async'
 
@@ -17,7 +16,6 @@ export type SortType = 'a' | 'z' | 'min' | 'max' | null
 const Collections = () => {
     const dispatch = useStoreDispatch()
     const { products, status } = useProduct()
-    const { action } = useCart()
 
     const [filters, setFilters] = useState<Filters>({
         category: [],
@@ -30,12 +28,6 @@ const Collections = () => {
     useEffect(() => {
         if (status === Status.IDLE) dispatch(getProducts())
     }, [dispatch, status])
-
-    useEffect(() => {
-        if (action) {
-            dispatch(resetCartAction())
-        }
-    }, [action, dispatch])
 
     const filteredProducts = useMemo(() => {
         if (!products || !products.length) return []

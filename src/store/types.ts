@@ -274,7 +274,6 @@ export interface Cart {
 
 export interface CartSlice {
     cart: Cart[]
-    action: Action | null
 }
 
 export enum Order_Status {

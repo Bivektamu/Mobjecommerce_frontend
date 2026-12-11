@@ -48,7 +48,7 @@ export const makeDefaultRootState = (): RootState => ({
         products: [],
         action: null,
     },
-    cart: { cart: [], action: null },
+    cart: { cart: [] },
 })
 
 export const mergeRootState = (base: RootState, overrides: Partial<RootState>): RootState => ({

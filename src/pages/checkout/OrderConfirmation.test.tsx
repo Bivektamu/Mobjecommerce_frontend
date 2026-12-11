@@ -112,7 +112,7 @@ describe('Order confirmation page', () => {
         mockOrderQuery({ orderByPaymentIntent: order(Order_Status.COMPLETED) })
 
         const { store } = renderConfirmation('/checkout/order-confirmation?payment_intent=pi_1', {
-            cart: { cart: [sampleCartItem()], action: null },
+            cart: { cart: [sampleCartItem()] },
         })
 
         expect(await screen.findByText(/Thank you for your order/)).toBeInTheDocument()

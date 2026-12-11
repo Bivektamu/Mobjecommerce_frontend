@@ -1,10 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { RootState, CartSlice, Action } from '../types'
+import { RootState, CartSlice } from '../types'
 import { useSelector } from 'react-redux'
 
 const initialState: CartSlice = {
     cart: JSON.parse(localStorage.getItem('cart') as string) || [],
-    action: null,
 }
 
 const cartSlice = createSlice({
@@ -13,8 +12,8 @@ const cartSlice = createSlice({
     reducers: {
         addToCart: (state, action) => {
             state.cart.push(action.payload)
-            state.action = Action.ADD
         },
+
         removeFromCart: (state, action) => {
             state.cart = state.cart.filter((cartItem) => cartItem.id !== action.payload)
         },
@@ -22,7 +21,6 @@ const cartSlice = createSlice({
         updateCartQuantity: (state, action) => {
             const cart = state.cart.find((cart) => cart.id === action.payload.id)
             if (cart) cart.quantity = action.payload.quantity
-            state.action = Action.EDIT
         },
         upDateCart: (state, action) => {
             state.cart = action.payload
@@ -40,9 +38,6 @@ const cartSlice = createSlice({
             }
             state.cart = carts
         },
-        resetCartAction: (state) => {
-            state.action = null
-        },
     },
 })
 
@@ -53,7 +48,6 @@ export const {
     upDateCart,
     deleteCart,
     deleteCartByCustomerId,
-    resetCartAction,
 } = cartSlice.actions
 
 export const useCart = () => useSelector((state: RootState) => state.cart)
