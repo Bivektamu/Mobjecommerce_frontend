@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useMemo, useState } from 'react'
 import { PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { BillingDetails } from '../../store/types'
 import { StripePaymentElementChangeEvent, StripePaymentElementOptions } from '@stripe/stripe-js'
@@ -23,24 +23,26 @@ const PaymentForm = ({ billing, total }: Props) => {
 
     const [error, setError] = useState<PaymentError | null>(null)
 
-    const paymentOptions: StripePaymentElementOptions = {
-        fields: {
-            billingDetails: 'auto',
-        },
-        defaultValues: {
-            billingDetails: {
-                name: billing.name,
-                email: billing.email,
-                address: {
-                    line1: billing.street,
-                    city: billing.city,
-                    state: billing.state,
-                    postal_code: billing.postcode,
-                    country: billing.country,
+    const paymentOptions: StripePaymentElementOptions = useMemo(() => {
+        return {
+            fields: {
+                billingDetails: 'auto',
+            },
+            defaultValues: {
+                billingDetails: {
+                    name: billing.name,
+                    email: billing.email,
+                    address: {
+                        line1: billing.street,
+                        city: billing.city,
+                        state: billing.state,
+                        postal_code: billing.postcode,
+                        country: billing.country,
+                    },
                 },
             },
-        },
-    }
+        }
+    }, [billing])
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault()

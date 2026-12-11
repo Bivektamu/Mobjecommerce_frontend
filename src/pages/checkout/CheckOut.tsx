@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useStoreDispatch } from '../../store/index'
 import { getAuthStatus, useAuth } from '../../store/slices/authSlice'
 import { Elements } from '@stripe/react-stripe-js'
-import { loadStripe } from '@stripe/stripe-js'
-
 import { LiaSpinnerSolid } from 'react-icons/lia'
 
 import {
@@ -27,6 +25,7 @@ import validateForm from '../../utils/validate'
 import { Helmet } from 'react-helmet-async'
 import { addToast } from '../../store/slices/toastSlice'
 import { v4 } from 'uuid'
+import { stripePromise } from '../../lib/stripe'
 
 const Checkout = () => {
     const dispatch = useStoreDispatch()
@@ -38,8 +37,6 @@ const Checkout = () => {
     const [clientSecret, setClientSecret] = useState<string | null>(null)
     const [disabled, setDisabled] = useState(false)
     const [emailError, setEmailError] = useState<string | null>(null)
-
-    const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY!)
 
     const [createPaymentIntent, { loading }] = useMutation(CREATE_PAYMENT_INTENT, {
         onCompleted(data) {
@@ -88,6 +85,15 @@ const Checkout = () => {
         const order = location.state?.order ? (location.state.order as OrderInput) : null
         return order
     }, [location])
+
+    const stripeOptions = useMemo(() => {
+        if (clientSecret) {
+            return {
+                clientSecret,
+            }
+        }
+        return null
+    }, [clientSecret])
 
     useEffect(() => {
         if (!newOrder || Object.keys(newOrder).length < 1 || newOrder.items.length < 1) {
@@ -162,7 +168,7 @@ const Checkout = () => {
 
             <section className="w-full bg-white flex justify-center items-center px-4">
                 <div className="container md:pt-16 pt-8 md:pb-36 pb-16 flex xl:gap-28 gap-10 md:flex-row flex-col">
-                    {!clientSecret ? (
+                    {!stripeOptions ? (
                         <div className="xl:w-2/3 md:w-1/2 w-full">
                             {!user && (
                                 <div className="mb-8">
@@ -217,12 +223,7 @@ const Checkout = () => {
                         </div>
                     ) : (
                         <div className="xl:w-2/3 md:w-1/2 w-full">
-                            <Elements
-                                stripe={stripePromise}
-                                options={{
-                                    clientSecret,
-                                }}
-                            >
+                            <Elements stripe={stripePromise} options={stripeOptions}>
                                 <PaymentForm billing={billing!} total={newOrder.total} />
                             </Elements>
                         </div>

@@ -17,9 +17,10 @@ import {
     User,
 } from '../../store/types'
 
-const { useQueryMock, useMutationMock } = vi.hoisted(() => ({
+const { useQueryMock, useMutationMock, elementsOptionsMock } = vi.hoisted(() => ({
     useQueryMock: vi.fn(),
     useMutationMock: vi.fn(),
+    elementsOptionsMock: [] as unknown[],
 }))
 
 vi.mock('@apollo/client', async (importOriginal) => {
@@ -34,8 +35,13 @@ vi.mock('@apollo/client', async (importOriginal) => {
 vi.mock('@stripe/react-stripe-js', async () => {
     const React = await import('react')
     return {
-        Elements: ({ children }: { children: React.ReactNode }) =>
-            React.createElement('div', null, children),
+        Elements: ({ children, options }: { children: React.ReactNode; options?: unknown }) => {
+            elementsOptionsMock.push(options)
+            return React.createElement('div', null, children)
+        },
+        PaymentElement: () => React.createElement('div', { 'data-testid': 'payment-element' }),
+        useStripe: () => ({}),
+        useElements: () => ({}),
     }
 })
 
@@ -303,5 +309,39 @@ describe('Checkout page', () => {
             variant: Toast_Vairant.DANGER,
             msg: 'Unable to start payment. Please try again.',
         })
+    })
+
+    it('hands the client secret to the Elements provider', () => {
+        let onCompleted: ((data: unknown) => void) | undefined
+        useMutationMock.mockImplementation(
+            (_query, options: { onCompleted?: (data: unknown) => void }) => {
+                onCompleted = options.onCompleted
+                return [vi.fn(), { loading: false }]
+            },
+        )
+        mockAddressAndProductQueries([address])
+        elementsOptionsMock.length = 0
+
+        const store = createTestStore({
+            auth: customerAuth({
+                user: { id: 'u1', role: Role.CUSTOMER },
+            }),
+            user: {
+                status: Status.FULFILLED,
+                error: null,
+                users: [],
+                user: customer,
+                action: null,
+            },
+        })
+
+        renderCheckout(store)
+
+        expect(screen.queryByTestId('payment-element')).not.toBeInTheDocument()
+
+        act(() => onCompleted?.({ createPaymentIntent: { clientSecret: 'pi_1_secret_2' } }))
+
+        expect(elementsOptionsMock.at(-1)).toEqual({ clientSecret: 'pi_1_secret_2' })
+        expect(screen.getByTestId('payment-element')).toBeInTheDocument()
     })
 })
