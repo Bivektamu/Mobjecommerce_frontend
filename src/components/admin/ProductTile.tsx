@@ -24,10 +24,7 @@ const ProductTile = ({ product }: Props) => {
     }
 
     return (
-        <div
-            key={product.id}
-            className="grid grid-cols-1 xl:grid-cols-table px-8 py-4 lg:border-b-[1px] items-center justify-center gap-x-4 gap-y-2 bg-white shadow lg:shadow-none rounded xl:rounded-none"
-        >
+        <div className="grid grid-cols-1 xl:grid-cols-table px-8 py-4 lg:border-b-[1px] items-center justify-center gap-x-4 gap-y-2 bg-white shadow lg:shadow-none rounded xl:rounded-none">
             <Link to={`/admin/products/${product.slug}`} className="justify-center flex">
                 <img src={product.imgs[0].url} alt="" className="md:w-1/2 lg:w-auto" />
             </Link>

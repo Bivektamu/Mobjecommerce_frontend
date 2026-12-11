@@ -105,8 +105,8 @@ const ProductFilter = ({ products, status, setFilters, filters }: Props) => {
                         Sorry, there are no categories.
                     </h2>
                 ) : (
-                    Object.keys(cats).map((key, i) => (
-                        <div key={i} className="flex gap-2 md:border-b md:py-4">
+                    Object.keys(cats).map((key) => (
+                        <div key={key} className="flex gap-2 md:border-b md:py-4">
                             <input
                                 type="checkbox"
                                 name="category"
@@ -136,11 +136,11 @@ const ProductFilter = ({ products, status, setFilters, filters }: Props) => {
                     </h2>
                 ) : (
                     <div className="flex gap-3 items-center">
-                        {Object.keys(colrs).map((color, i) => {
+                        {Object.keys(colrs).map((color) => {
                             const { bgClass, borderClass } = getClasses(color as Colour)
 
                             return (
-                                <fieldset key={i}>
+                                <fieldset key={color}>
                                     <input
                                         type="checkbox"
                                         checked={colrs[color]}
@@ -172,9 +172,9 @@ const ProductFilter = ({ products, status, setFilters, filters }: Props) => {
                     </h2>
                 ) : (
                     <div className="flex md:gap-4 gap-2 items-center">
-                        {Object.keys(siz).map((size, i) => {
+                        {Object.keys(siz).map((size) => {
                             return (
-                                <div key={i}>
+                                <div key={size}>
                                     <input
                                         type="checkbox"
                                         checked={siz[size]}

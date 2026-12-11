@@ -371,7 +371,7 @@ const AddProduct = () => {
                         {imgPreviews.length > 0 && (
                             <div className="flex gap-x-4 gap-y-8 mt-8 flex-wrap">
                                 {imgPreviews.map((img: PrviewImage) => (
-                                    <div key={v4()} className="relative">
+                                    <div key={img.id} className="relative">
                                         <img
                                             className="w-14 h-14 object-cover"
                                             src={img.src}

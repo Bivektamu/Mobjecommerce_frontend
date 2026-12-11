@@ -76,7 +76,7 @@ const OrderDetails = ({ order }: Props) => {
                 Ordered Items
             </p>
             {order.items.map((item) => (
-                <OrderItem item={item} key={item.productId + item.size + item.color} />
+                <OrderItem item={item} key={`${item.productId}:${item.size}:${item.color}`} />
             ))}
 
             <div className="border-t-[1px] pt-4  w-full flex justify-between">

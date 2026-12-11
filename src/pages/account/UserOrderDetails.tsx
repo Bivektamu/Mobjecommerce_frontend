@@ -114,7 +114,7 @@ const UserOrderDetails = () => {
                 <tbody className="w-full grid grid-cols-1 gap-8 lg:table-row-group ">
                     {order.items.map((item: OrderItem) => (
                         <UserOrderItemTile
-                            key={item.productId + item.color + item.size}
+                            key={`${item.productId}:${item.size}:${item.color}`}
                             item={item}
                         />
                     ))}

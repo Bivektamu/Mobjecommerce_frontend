@@ -160,7 +160,7 @@ const OrderConfirmation = () => {
                         <div className="lg:w-3/5 w-full">
                             {order.items.map((item: OrderItemType) => (
                                 <OrderItem
-                                    key={`${item.productId}_${item.color}_${item.size}`}
+                                    key={`${item.productId}:${item.size}:${item.color}`}
                                     item={item}
                                 />
                             ))}

@@ -124,9 +124,9 @@ const Collections = () => {
                     >
                         <p className="text-sm font-bold mb-4">Applied Filters:</p>
                         <div className="flex gap-4 mb-8 flex-wrap">
-                            {category.map((cat, i) => (
+                            {category.map((cat) => (
                                 <p
-                                    key={`cat_${i}`}
+                                    key={cat}
                                     className="text-xs font-semibold flex gap-2 items-center capitalize text-black border-slate-300 border-[1px] py-[5px] px-6 rounded-[20px] "
                                 >
                                     {cat}
@@ -140,9 +140,9 @@ const Collections = () => {
                             ))}
 
                             {colors.length > 0 &&
-                                colors.map((clr, i) => (
+                                colors.map((clr) => (
                                     <p
-                                        key={`clr_${i}`}
+                                        key={clr}
                                         className="text-xs font-semibold flex gap-2 items-center capitalize text-black border-slate-300 border-[1px] py-[5px] px-6 rounded-[20px] "
                                     >
                                         Color: {clr.toLowerCase()}
@@ -156,9 +156,9 @@ const Collections = () => {
                                 ))}
 
                             {sizes.length > 0 &&
-                                sizes.map((size, i) => (
+                                sizes.map((size) => (
                                     <p
-                                        key={`size_${i}`}
+                                        key={size}
                                         className="text-xs font-semibold flex gap-2 items-center capitalize text-black border-slate-300 border-[1px] py-[5px] px-6 rounded-[20px] "
                                     >
                                         Size: {size}

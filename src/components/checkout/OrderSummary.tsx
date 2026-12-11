@@ -15,7 +15,7 @@ const OrderSummary = ({ order }: Props) => {
             <p className="font-semibold md:text-xl text-lg md:mb-12 mb-4">Order Summary</p>
             <div className=" md:mb-12 mb-4">
                 {order.items.map((item) => (
-                    <OrderItem key={`${item.productId}${item.size}${item.color}`} item={item} />
+                    <OrderItem key={`${item.productId}:${item.size}:${item.color}`} item={item} />
                 ))}
             </div>
             <p className="flex justify-between md:text-base text-sm mb-4">

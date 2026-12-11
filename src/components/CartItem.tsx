@@ -126,10 +126,7 @@ const CartItem = ({ cartItem }: Props) => {
     }
 
     return (
-        <div
-            key={cartItem.id}
-            className="flex items-center justify-between gap-x-12 md:gap-y-8 gap-y-4 mb-8 md:flex-row flex-col"
-        >
+        <div className="flex items-center justify-between gap-x-12 md:gap-y-8 gap-y-4 mb-8 md:flex-row flex-col">
             <div className="flex items-center gap-6 w-full md:w-auto text-sm md:text-base">
                 {!product ? (
                     <SquareLoader square={1} squareClass="min-w-16 min-h-16" />

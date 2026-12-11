@@ -221,11 +221,11 @@ function AddToCartForm({ product }: Props) {
                     <CircleLoader />
                 ) : (
                     <div className="flex gap-4 items-center">
-                        {product?.colors.map((item: Colour, i) => {
+                        {product?.colors.map((item: Colour) => {
                             const { bgClass, borderClass } = getClasses(item)
 
                             return (
-                                <fieldset key={i}>
+                                <fieldset key={item}>
                                     <label
                                         htmlFor={item}
                                         className={`w-8 h-8 block rounded-full ${bgClass}  cursor-pointer relative after:content-[""] after:w-10 after:h-10 after:rounded-full  after:absolute after:top-0 after:bottom-0 after:-right-1  after:m-auto ${color === item ? `after:${borderClass} after:border-2` : ''}`}
@@ -257,8 +257,8 @@ function AddToCartForm({ product }: Props) {
                 ) : (
                     <>
                         <div className="flex gap-4">
-                            {ALL_SIZES.map((item, i) => (
-                                <fieldset key={i}>
+                            {ALL_SIZES.map((item) => (
+                                <fieldset key={item}>
                                     <input
                                         type="radio"
                                         onChange={changeHandler}
