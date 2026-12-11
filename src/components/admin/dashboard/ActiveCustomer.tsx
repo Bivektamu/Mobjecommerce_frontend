@@ -1,31 +1,20 @@
 import { IoPeople } from 'react-icons/io5'
-import { useStoreDispatch } from '../../../store'
 import { GET_USERS_ANALYTICS } from '../../../data/query/analytics.query'
 import { useQuery } from '@apollo/client'
-import { Toast, Toast_Vairant } from '../../../store/types'
-import { v4 } from 'uuid'
-import { addToast } from '../../../store/slices/toastSlice'
 import { useEffect } from 'react'
+import useQueryErrorToast from '../../../hooks/useQueryErrorToast'
+
 import TileLoader from '../../ui/TileLoader'
 
 const ActiveCustomer = () => {
-    const dispatch = useStoreDispatch()
     const { data, error, loading, stopPolling } = useQuery(GET_USERS_ANALYTICS, {
         pollInterval: 5000,
     })
 
+    useQueryErrorToast(error)
     useEffect(() => {
         return () => stopPolling()
     }, [stopPolling])
-
-    if (error) {
-        const newToast: Toast = {
-            id: v4(),
-            variant: Toast_Vairant.WARNING,
-            msg: error.message,
-        }
-        dispatch(addToast(newToast))
-    }
 
     if (loading) {
         return <TileLoader cssClass="w-full h-32 bg-white" />

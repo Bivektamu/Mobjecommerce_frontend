@@ -1,10 +1,9 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { useStoreDispatch } from '../../../store'
+
 import { useQuery } from '@apollo/client'
 import { GET_ORDERS_BY_CATEGORY } from '../../../data/query/analytics.query'
-import { Toast, Toast_Vairant } from '../../../store/types'
-import { v4 } from 'uuid'
-import { addToast } from '../../../store/slices/toastSlice'
+import useQueryErrorToast from '../../../hooks/useQueryErrorToast'
+
 import { useEffect } from 'react'
 import SquareLoader from '../../ui/SquareLoader'
 
@@ -29,7 +28,6 @@ interface OrdersByCategoryData {
 }
 
 const MobjePieChart = () => {
-    const dispatch = useStoreDispatch()
     const { data, error, loading, stopPolling } = useQuery<OrdersByCategoryData>(
         GET_ORDERS_BY_CATEGORY,
         {
@@ -37,18 +35,10 @@ const MobjePieChart = () => {
         },
     )
 
+    useQueryErrorToast(error)
     useEffect(() => {
         return () => stopPolling()
     }, [stopPolling])
-
-    if (error) {
-        const newToast: Toast = {
-            id: v4(),
-            variant: Toast_Vairant.WARNING,
-            msg: error.message,
-        }
-        dispatch(addToast(newToast))
-    }
 
     if (loading) {
         return (

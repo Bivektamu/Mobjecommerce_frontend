@@ -5,12 +5,11 @@ import LowStockProducts from '../../components/admin/dashboard/LowStockProducts'
 import TotalSales from '../../components/admin/dashboard/TotalSales'
 import TotalOrders from '../../components/admin/dashboard/TotalOrders'
 import ActiveCustomer from '../../components/admin/dashboard/ActiveCustomer'
-import { useStoreDispatch } from '../../store'
+
 import { useQuery } from '@apollo/client'
 import { GET_LOW_STOCK_PRODUCTS } from '../../data/query/analytics.query'
-import { Toast, Toast_Vairant } from '../../store/types'
-import { v4 } from 'uuid'
-import { addToast } from '../../store/slices/toastSlice'
+import useQueryErrorToast from '../../hooks/useQueryErrorToast'
+
 import SalesOverTime from '../../components/admin/dashboard/SalesOverTime'
 import { useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
@@ -18,25 +17,16 @@ import TileLoader from '../../components/ui/TileLoader'
 import SquareLoader from '../../components/ui/SquareLoader'
 
 const DashBoard = () => {
-    const dispatch = useStoreDispatch()
     const { data, error, loading, stopPolling } = useQuery(GET_LOW_STOCK_PRODUCTS, {
         pollInterval: 5000,
     })
 
+    useQueryErrorToast(error)
     useEffect(() => {
         return () => stopPolling()
     }, [stopPolling])
 
-    if (error) {
-        const newToast: Toast = {
-            id: v4(),
-            variant: Toast_Vairant.WARNING,
-            msg: error.message,
-        }
-        dispatch(addToast(newToast))
-    }
-
-    const lowStockProducts = data?.lowStockProducts
+    const lowStockProducts = data?.lowStockProducts ?? []
 
     return (
         <section className="container mx-auto ">

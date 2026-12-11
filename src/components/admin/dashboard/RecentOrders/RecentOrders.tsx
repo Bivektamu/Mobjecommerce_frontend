@@ -1,32 +1,21 @@
 import { useQuery } from '@apollo/client'
-import { useStoreDispatch } from '../../../../store'
 import { GET_ORDERS } from '../../../../data/query/orders.query'
-import { Order, Toast, Toast_Vairant } from '../../../../store/types'
-import { v4 } from 'uuid'
-import { addToast } from '../../../../store/slices/toastSlice'
+import { Order } from '../../../../store/types'
 import UserInfo from './UserInfo'
 import { NavLink } from 'react-router-dom'
 import { useEffect } from 'react'
 import SquareLoader from '../../../ui/SquareLoader'
+import useQueryErrorToast from '../../../../hooks/useQueryErrorToast'
 
 const RecentOrders = () => {
-    const dispatch = useStoreDispatch()
-
     const { data, error, loading, stopPolling } = useQuery(GET_ORDERS, {
         pollInterval: 5000,
     })
+
+    useQueryErrorToast(error)
     useEffect(() => {
         return () => stopPolling()
     }, [stopPolling])
-
-    if (error) {
-        const newToast: Toast = {
-            id: v4(),
-            variant: Toast_Vairant.WARNING,
-            msg: error.message,
-        }
-        dispatch?.(addToast(newToast))
-    }
 
     const orders = data?.orders
 

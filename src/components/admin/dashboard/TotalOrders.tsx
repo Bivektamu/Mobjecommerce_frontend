@@ -1,30 +1,20 @@
 import { FaShoppingCart } from 'react-icons/fa'
-import { useStoreDispatch } from '../../../store'
+
 import { GET_ORDER_ANALYTICS } from '../../../data/query/analytics.query'
-import { Toast, Toast_Vairant } from '../../../store/types'
-import { v4 } from 'uuid'
-import { addToast } from '../../../store/slices/toastSlice'
+import useQueryErrorToast from '../../../hooks/useQueryErrorToast'
+
 import { useQuery } from '@apollo/client'
 import { useEffect } from 'react'
 import TileLoader from '../../ui/TileLoader'
 
 const TotalOrders = () => {
-    const dispatch = useStoreDispatch()
     const { data, error, loading, stopPolling } = useQuery(GET_ORDER_ANALYTICS, {
         pollInterval: 5000,
     })
+    useQueryErrorToast(error)
     useEffect(() => {
         return () => stopPolling()
     }, [stopPolling])
-
-    if (error) {
-        const newToast: Toast = {
-            id: v4(),
-            variant: Toast_Vairant.WARNING,
-            msg: error.message,
-        }
-        dispatch(addToast(newToast))
-    }
 
     if (loading) {
         return <TileLoader cssClass="w-full h-32 bg-white" />

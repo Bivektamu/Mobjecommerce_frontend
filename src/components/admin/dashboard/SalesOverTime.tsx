@@ -1,33 +1,23 @@
 import { useQuery } from '@apollo/client'
-import { useStoreDispatch } from '../../../store'
+
 import SalesChart from './SalesChart'
 import { GET_SALES_OVER_TIME } from '../../../data/query/analytics.query'
-import { Toast, Toast_Vairant } from '../../../store/types'
-import { v4 } from 'uuid'
-import { addToast } from '../../../store/slices/toastSlice'
+import useQueryErrorToast from '../../../hooks/useQueryErrorToast'
+
 import { stripTypename } from '@apollo/client/utilities'
 import { useEffect } from 'react'
 import SquareLoader from '../../ui/SquareLoader'
 
 const SalesOverTime = () => {
-    const dispatch = useStoreDispatch()
     const { data, error, loading, stopPolling } = useQuery(GET_SALES_OVER_TIME, {
         // fetchPolicy:'network-only',
         pollInterval: 5000,
     })
 
+    useQueryErrorToast(error)
     useEffect(() => {
         return () => stopPolling()
     }, [stopPolling])
-
-    if (error) {
-        const newToast: Toast = {
-            id: v4(),
-            variant: Toast_Vairant.WARNING,
-            msg: error.message,
-        }
-        dispatch(addToast(newToast))
-    }
 
     if (loading) {
         return (
