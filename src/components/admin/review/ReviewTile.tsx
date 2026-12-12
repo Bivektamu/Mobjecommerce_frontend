@@ -18,10 +18,7 @@ type Props = {
 }
 
 const ReviewTile = ({ review, refetchReview }: Props) => {
-    const [showModal, setShowModal] = useState({
-        isOpen: false,
-        content: '',
-    })
+    const [dialog, setDialog] = useState<'details' | 'delete' | null>(null)
 
     const isTouch = useIsTouchDevice()
 
@@ -36,10 +33,7 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                 msg: 'Review successfully deleted',
             }
             dispatch(addToast(newToast))
-            setShowModal({
-                isOpen: false,
-                content: '',
-            })
+            setDialog(null)
         },
         onError: (error) => {
             const newToast: Toast = {
@@ -122,24 +116,14 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
             <div className="grid gap-4  grid-cols-2 mt-4 lg:hidden">
                 <button
                     className="border-slate-700 border py-2 px-4 rounded text-center cursor-pointer text-xs block"
-                    onClick={() =>
-                        setShowModal({
-                            isOpen: true,
-                            content: 'details',
-                        })
-                    }
+                    onClick={() => setDialog('details')}
                 >
                     View Details
                 </button>
 
                 <button
                     className="bg-black text-white border py-2 px-4 rounded text-center cursor-pointer text-xs block "
-                    onClick={() =>
-                        setShowModal({
-                            isOpen: true,
-                            content: 'delete',
-                        })
-                    }
+                    onClick={() => setDialog('delete')}
                 >
                     Delete
                 </button>
@@ -162,23 +146,13 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                         onMouseLeave={() => setActionId('')}
                     >
                         <button
-                            onClick={() =>
-                                setShowModal({
-                                    isOpen: true,
-                                    content: 'details',
-                                })
-                            }
+                            onClick={() => setDialog('details')}
                             className="block w-full  text-xs md:text-sm font-normal text-left hover:bg-slate-100 px-4 py-4"
                         >
                             <span className="text-xs md:text-sm">View Details</span>
                         </button>
                         <button
-                            onClick={() =>
-                                setShowModal({
-                                    isOpen: true,
-                                    content: 'delete',
-                                })
-                            }
+                            onClick={() => setDialog('delete')}
                             className="block w-full  text-xs md:text-sm font-normal text-left hover:bg-slate-100 px-4 py-4"
                         >
                             Delete
@@ -186,17 +160,9 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                     </div>
                 )}
             </div>
-            <Modal
-                isOpen={showModal.isOpen}
-                close={() =>
-                    setShowModal({
-                        isOpen: false,
-                        content: '',
-                    })
-                }
-            >
-                {showModal.content === 'details' && <ReviewDetails review={review} />}
-                {showModal.content === 'delete' && (
+            <Modal isOpen={dialog !== null} close={() => setDialog(null)}>
+                {dialog === 'details' && <ReviewDetails review={review} />}
+                {dialog === 'delete' && (
                     <div className="text-center">
                         <p className="mb-6 font-medium  text-xs md:text-sm">
                             Are you sure you want to delete the review ?
@@ -204,12 +170,7 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                         <div className="flex gap-x-4 justify-center">
                             <button
                                 className=" text-sm lg:text-base border-slate-600 border  px-4 py-2 rounded"
-                                onClick={() =>
-                                    setShowModal({
-                                        isOpen: false,
-                                        content: '',
-                                    })
-                                }
+                                onClick={() => setDialog(null)}
                             >
                                 Cancel
                             </button>

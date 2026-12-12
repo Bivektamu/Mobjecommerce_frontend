@@ -25,10 +25,7 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
     const { avatar, setAvatarEmail } = useAvatar()
     const dispatch = useStoreDispatch()
     const { user } = useAuth()
-    const [showModal, setShowModal] = useState({
-        flag: false,
-        content: '',
-    })
+    const [dialog, setDialog] = useState<'edit' | 'del' | null>(null)
     const [deleteReview] = useMutation(DELETE_REVIEW, {
         onCompleted: () => {
             refetchReview?.()
@@ -38,7 +35,7 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                 msg: 'Review successfully deleted',
             }
             dispatch(addToast(newToast))
-            setShowModal({ flag: false, content: '' })
+            setDialog(null)
         },
         onError: (error) => {
             const newToast: Toast = {
@@ -98,32 +95,25 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
 
                 {user?.id === review.userId._id && (
                     <div className="col-span-3 place-self-end flex gap-4">
-                        <button
-                            type="button"
-                            onClick={() => setShowModal({ flag: true, content: 'edit' })}
-                        >
+                        <button type="button" onClick={() => setDialog('edit')}>
                             <FaRegEdit />
                         </button>
-                        <button
-                            type="button"
-                            onClick={() => setShowModal({ flag: true, content: 'del' })}
-                        >
+                        <button type="button" onClick={() => setDialog('del')}>
                             <AiTwotoneDelete />
                         </button>
                     </div>
                 )}
             </div>
 
-            <Modal isOpen={showModal.flag} close={() => setShowModal({ flag: false, content: '' })}>
-                {showModal.content === 'edit' && (
+            <Modal isOpen={dialog !== null} close={() => setDialog(null)}>
+                {dialog === 'edit' && (
                     <EditReviewForm
                         review={review}
                         refetchReview={refetchReview}
-                        closeModal={() => setShowModal({ flag: false, content: '' })}
+                        closeModal={() => setDialog(null)}
                     />
                 )}
-
-                {showModal.content === 'del' && (
+                {dialog === 'del' && (
                     <div className="text-center">
                         <p className="mb-6 font-medium text-sm">
                             Are you sure you want to delete the review ?
@@ -131,7 +121,7 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
                         <div className="flex gap-x-4 justify-center">
                             <button
                                 className="border-slate-600 border px-4 py-2 rounded"
-                                onClick={() => setShowModal({ flag: false, content: '' })}
+                                onClick={() => setDialog(null)}
                             >
                                 Cancel
                             </button>

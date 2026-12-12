@@ -4,7 +4,7 @@ import { useQuery } from '@apollo/client'
 import { GoCheckbox } from 'react-icons/go'
 import { MdOutlineCheckBoxOutlineBlank } from 'react-icons/md'
 import BillingForm from '../../components/forms/BillingForm'
-import { ChangeEvent, memo, ReactElement, useEffect, useMemo, useState } from 'react'
+import { ChangeEvent, memo, useEffect, useMemo, useState } from 'react'
 import { stripTypename } from '@apollo/client/utilities'
 import ShippingForm from '../forms/ShippingForm'
 import Modal from '../layout/Modal'
@@ -22,7 +22,7 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
     const { user: userDetails } = useUser()
     const { data, loading } = useQuery(GET_USER_ADDRESSES)
 
-    const [modalContent, setModalContent] = useState<ReactElement | null>(null)
+    const [modal, setModal] = useState<'shipping' | 'setShipping' | 'billing' | null>(null)
 
     const [selectedAddress, setSelectedAddress] = useState<Address | null>(null)
     const [billingCheck, setBillingCheck] = useState(true)
@@ -80,36 +80,15 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
     }
 
     const addAddressHandler = () => {
-        setModalContent(<ShippingForm closeModal={() => setModalContent(null)} />)
+        setModal('shipping')
     }
 
     const guestShippingHandler = () => {
-        setModalContent(
-            <ShippingForm
-                closeModal={() => setModalContent(null)}
-                setShipping={(shipping: Address) =>
-                    setCheckOutDetails((prev) => ({
-                        ...prev,
-                        shipping,
-                    }))
-                }
-            />,
-        )
+        setModal('setShipping')
     }
 
     const guestBillingHandler = () => {
-        setModalContent(
-            <BillingForm
-                email={email || null}
-                closeModal={() => setModalContent(null)}
-                setBilling={(billing: BillingDetails) =>
-                    setCheckOutDetails((prev) => ({
-                        ...prev,
-                        billing,
-                    }))
-                }
-            />,
-        )
+        setModal('billing')
     }
 
     const checkHandler = (e: ChangeEvent<HTMLInputElement>) => {
@@ -238,8 +217,31 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
             )}
 
             {
-                <Modal isOpen={!!modalContent} close={() => setModalContent(null)}>
-                    {modalContent}
+                <Modal isOpen={modal !== null} close={() => setModal(null)}>
+                    {modal === 'shipping' && <ShippingForm closeModal={() => setModal(null)} />}
+                    {modal === 'setShipping' && (
+                        <ShippingForm
+                            closeModal={() => setModal(null)}
+                            setShipping={(shipping: Address) =>
+                                setCheckOutDetails((prev) => ({
+                                    ...prev,
+                                    shipping,
+                                }))
+                            }
+                        />
+                    )}
+                    {modal === 'billing' && (
+                        <BillingForm
+                            email={email || null}
+                            closeModal={() => setModal(null)}
+                            setBilling={(billing: BillingDetails) =>
+                                setCheckOutDetails((prev) => ({
+                                    ...prev,
+                                    billing,
+                                }))
+                            }
+                        />
+                    )}
                 </Modal>
             }
         </div>

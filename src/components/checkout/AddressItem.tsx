@@ -1,4 +1,4 @@
-import { ReactElement, useState } from 'react'
+import { useState } from 'react'
 import { Address, Toast, Toast_Vairant } from '../../store/types'
 import Modal from '../layout/Modal'
 import ShippingForm from '../forms/ShippingForm'
@@ -16,8 +16,7 @@ interface Props {
 const AddressItem = ({ address }: Props) => {
     const dispatch = useStoreDispatch()
 
-    const [modal, setModal] = useState<ReactElement | null>(null)
-    const [showModal, setShowModal] = useState(false)
+    const [modal, setModal] = useState<'edit' | 'del' | null>(null)
     const [deleteAddressById] = useMutation(DELETE_ADDRESS_BY_ID, {
         refetchQueries: [{ query: GET_USER_ADDRESSES }],
         onCompleted: () => {
@@ -38,53 +37,13 @@ const AddressItem = ({ address }: Props) => {
         },
     })
 
-    const editHandler = () => {
-        setShowModal(true)
-        setModal(
-            <ShippingForm
-                addressId={address.id as string}
-                closeModal={() => setShowModal(false)}
-            />,
-        )
-    }
-
     const deleteAddress = () => {
-        setShowModal(false)
+        setModal(null)
         deleteAddressById({
             variables: {
                 deleteAddressId: address.id,
             },
         })
-    }
-
-    const deleteHandler = () => {
-        const content = (
-            <div className="text-center">
-                <p className="mb-6 font-medium md:text-sm text-xs">
-                    Are you sure you want to delete{' '}
-                    <span className="bg-gray-300 text-black font-medium  text-sm border rounded py-1 px-2 uppercase">
-                        {address.label}
-                    </span>{' '}
-                    address?
-                </p>
-                <div className="flex gap-x-4 justify-center">
-                    <button
-                        className="bg-black text-white px-4 py-2 rounded"
-                        onClick={() => setShowModal(false)}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        className="border-slate-600 border px-4 py-2 rounded"
-                        onClick={() => deleteAddress()}
-                    >
-                        Delete
-                    </button>
-                </div>
-            </div>
-        )
-        setShowModal(true)
-        setModal(content)
     }
 
     const { building, label, street, city, postcode, country, state } = address
@@ -110,14 +69,14 @@ const AddressItem = ({ address }: Props) => {
             </div>
             <div className="flex gap-4">
                 <button
-                    onClick={editHandler}
+                    onClick={() => setModal('edit')}
                     className="md:text-sm text-xs  border-[1px] border-black justify-center flex items-center rounded py-1 px-4"
                 >
                     Edit
                 </button>
                 <button
                     disabled={address.setAsDefault}
-                    onClick={deleteHandler}
+                    onClick={() => setModal('del')}
                     className={`md:text-sm text-xs  border-[1px] bg-black justify-center flex items-center rounded py-1 px-4  ${address.setAsDefault ? 'pointer-none bg-cultured text-slate-400' : 'text-white'}`}
                 >
                     Delete
@@ -125,8 +84,38 @@ const AddressItem = ({ address }: Props) => {
             </div>
 
             {
-                <Modal isOpen={showModal} close={() => setShowModal(false)}>
-                    {modal!}
+                <Modal isOpen={modal !== null} close={() => setModal(null)}>
+                    {modal === 'edit' && (
+                        <ShippingForm
+                            addressId={address.id as string}
+                            closeModal={() => setModal(null)}
+                        />
+                    )}
+                    {modal === 'del' && (
+                        <div className="text-center">
+                            <p className="mb-6 font-medium md:text-sm text-xs">
+                                Are you sure you want to delete{' '}
+                                <span className="bg-gray-300 text-black font-medium  text-sm border rounded py-1 px-2 uppercase">
+                                    {address.label}
+                                </span>{' '}
+                                address?
+                            </p>
+                            <div className="flex gap-x-4 justify-center">
+                                <button
+                                    className="bg-black text-white px-4 py-2 rounded"
+                                    onClick={() => setModal(null)}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    className="border-slate-600 border px-4 py-2 rounded"
+                                    onClick={() => deleteAddress()}
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </Modal>
             }
         </div>

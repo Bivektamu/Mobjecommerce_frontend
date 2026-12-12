@@ -1,4 +1,4 @@
-import { MouseEvent, ReactElement, useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { Order } from '../../../store/types'
 import Modal from '../../layout/Modal'
@@ -12,31 +12,7 @@ type Props = {
 
 const OrderTile = ({ order, refetchOrders }: Props) => {
     const [actionId, setActionId] = useState('')
-    const [modalContent, setModalContent] = useState<ReactElement | null>(null)
-    const [showModal, setShowModal] = useState(false)
-
-    const statusHandler = (e: MouseEvent<HTMLButtonElement>) => {
-        e.stopPropagation()
-        const render: ReactElement = (
-            <ChangeStatusForm
-                id={order.id}
-                refetch={refetchOrders}
-                closeModal={() => setShowModal(false)}
-            />
-        )
-        setModalContent({ ...render })
-    }
-
-    const detailsHandler = (e: MouseEvent<HTMLButtonElement>) => {
-        e.stopPropagation()
-        setModalContent(<OrderDetails key={order.id} order={order} />)
-    }
-
-    useEffect(() => {
-        if (modalContent) {
-            setShowModal(true)
-        }
-    }, [modalContent])
+    const [modal, setModal] = useState<'view' | 'change' | null>(null)
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-table-order px-4 lg:px-8 py-8 lg:py-4 lg:border-b-[1px] items-center gap-x-8 gap-y-2 bg-white rounded shadow lg:rounded-none lg:shadow-none">
@@ -76,13 +52,13 @@ const OrderTile = ({ order, refetchOrders }: Props) => {
             <div className="grid gap-4  grid-cols-2 mt-4 lg:hidden">
                 <button
                     className="bg-black text-white border py-2 px-4 rounded text-center cursor-pointer text-xs block "
-                    onClick={statusHandler}
+                    onClick={() => setModal('change')}
                 >
                     Change Status
                 </button>
                 <button
                     className="border-slate-700 border py-2 px-4 rounded text-center cursor-pointer text-xs block"
-                    onClick={detailsHandler}
+                    onClick={() => setModal('view')}
                 >
                     View Details
                 </button>
@@ -96,13 +72,13 @@ const OrderTile = ({ order, refetchOrders }: Props) => {
                         onMouseLeave={() => setActionId('')}
                     >
                         <button
-                            onClick={statusHandler}
+                            onClick={() => setModal('change')}
                             className="block w-full text-sm font-normal text-left hover:bg-slate-100 px-4 py-4"
                         >
                             Change Status
                         </button>
                         <button
-                            onClick={detailsHandler}
+                            onClick={() => setModal('view')}
                             className="block w-full text-sm font-normal text-left hover:bg-slate-100 px-4 py-4"
                         >
                             View Details
@@ -110,8 +86,15 @@ const OrderTile = ({ order, refetchOrders }: Props) => {
                     </div>
                 )}
             </div>
-            <Modal isOpen={showModal} close={() => setShowModal(false)}>
-                {modalContent}
+            <Modal isOpen={modal !== null} close={() => setModal(null)}>
+                {modal === 'view' && <OrderDetails key={order.id} order={order} />}
+                {modal === 'change' && (
+                    <ChangeStatusForm
+                        id={order.id}
+                        refetch={refetchOrders}
+                        closeModal={() => setModal(null)}
+                    />
+                )}
             </Modal>
         </div>
     )

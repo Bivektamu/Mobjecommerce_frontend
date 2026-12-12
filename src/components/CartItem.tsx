@@ -1,4 +1,4 @@
-import { ChangeEvent, MouseEvent, ReactElement, useEffect, useState } from 'react'
+import { ChangeEvent, MouseEvent, useEffect, useState } from 'react'
 import { Cart, Colour, Product, Toast, Toast_Vairant } from '../store/types'
 import { useProduct } from '../store/slices/productSlice'
 import { useStoreDispatch } from '../store'
@@ -21,8 +21,6 @@ const CartItem = ({ cartItem }: Props) => {
 
     const [product, setProduct] = useState<Product | null>(null)
     const [showModal, setShowModal] = useState(false)
-    const [modalContent, setModalContent] = useState<ReactElement | null>(null)
-
     useEffect(() => {
         if (products.length > 0) {
             const productExist: Product | undefined = products.find(
@@ -31,12 +29,6 @@ const CartItem = ({ cartItem }: Props) => {
             setProduct(productExist || null)
         }
     }, [products, cartItem])
-
-    useEffect(() => {
-        if (modalContent) {
-            setShowModal(true)
-        }
-    }, [modalContent])
 
     const rangeHandler = (e: MouseEvent<HTMLButtonElement>, type: string) => {
         e.stopPropagation()
@@ -83,33 +75,11 @@ const CartItem = ({ cartItem }: Props) => {
         e.preventDefault()
         e.stopPropagation()
 
-        const content = (
-            <div className="text-center">
-                <p className="mb-6 font-medium md:text-sm text-xs">
-                    Are you sure you want to delete this product?
-                </p>
-                <div className="flex gap-x-4 justify-center">
-                    <button
-                        className="border-slate-600 border px-4 py-2 rounded"
-                        onClick={(e) => closeModal(e)}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        className="bg-black text-white  px-4 py-2 rounded"
-                        onClick={() => deleteCartItem(cartItem.id)}
-                    >
-                        Delete
-                    </button>
-                </div>
-            </div>
-        )
-        setModalContent(content)
+        setShowModal(true)
     }
 
     const deleteCartItem = (id: string) => {
         setShowModal(false)
-        setModalContent(null)
         dispatch(deleteCart(id))
         const toast: Toast = {
             id: v4(),
@@ -117,12 +87,6 @@ const CartItem = ({ cartItem }: Props) => {
             msg: `Item removed from your cart`,
         }
         dispatch(addToast(toast))
-    }
-
-    const closeModal = (e: MouseEvent<HTMLButtonElement>) => {
-        e.stopPropagation()
-        setShowModal(false)
-        setModalContent(null)
     }
 
     return (
@@ -207,7 +171,25 @@ const CartItem = ({ cartItem }: Props) => {
 
             {
                 <Modal isOpen={showModal} close={() => setShowModal(false)}>
-                    {modalContent!}
+                    <div className="text-center">
+                        <p className="mb-6 font-medium md:text-sm text-xs">
+                            Are you sure you want to delete this product?
+                        </p>
+                        <div className="flex gap-x-4 justify-center">
+                            <button
+                                className="border-slate-600 border px-4 py-2 rounded"
+                                onClick={() => setShowModal(false)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="bg-black text-white  px-4 py-2 rounded"
+                                onClick={() => deleteCartItem(cartItem.id)}
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
                 </Modal>
             }
         </div>

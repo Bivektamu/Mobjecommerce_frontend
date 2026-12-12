@@ -33,7 +33,7 @@ Vitest runs the test suite in a jsdom environment with React Testing Library, je
 - `setup.ts` mocks `src/data/client` for the whole suite; do not expect real client calls in a test.
 - Vitest runs with `isolate: false`, so a mock module can be cached across test files. Define shared mocks as singletons: the Apollo client mock lives in `src/test/apolloClientMock.ts` and setup returns it, so tests and thunks observe the same `vi.fn()`s.
 - Only one test file may own the `@apollo/client` mock. With `isolate: false` the mock is cached across files, so a per-file `useQuery` mock can end up returning another file's stubbed value. Keep a single `@apollo/client` mock, or share one singleton, instead of adding a second `vi.mock('@apollo/client')`.
-- Modals render through a portal into `#root`; reset `document.body.innerHTML` in a `beforeEach` before asserting on modal content.
+- Modals render through a portal into `document.body`, not `#root`; reset `document.body.innerHTML` in a `beforeEach` before asserting on modal content.
 
 ## Related ADRs
 
