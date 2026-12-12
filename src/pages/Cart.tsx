@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useStoreDispatch } from '../store/index'
-import { useAuth, getAuthStatus } from '../store/slices/authSlice'
+import { useAuth } from '../store/slices/authSlice'
 import BreadCrumbs from '../components/layout/BreadCrumbs'
 import { upDateCart, useCart } from '../store/slices/cartSlice'
 import {
@@ -12,6 +12,7 @@ import {
     Size,
     Address,
     Cart as CartItemType,
+    Role,
 } from '../store/types'
 import CartItem from '../components/CartItem'
 import SquareLoader from '../components/ui/SquareLoader'
@@ -27,16 +28,12 @@ const Cart = () => {
     const location = useLocation()
     const mergeCart = location?.state?.mergeCart
     const dispatch = useStoreDispatch()
-    const { user, status: userStatus } = useAuth()
+    const { user } = useAuth()
     const { cart: carts } = useCart()
     const { status } = useProduct()
     useEffect(() => {
         if (status === Status.IDLE) dispatch(getProducts())
     }, [status, dispatch])
-
-    useEffect(() => {
-        if (userStatus === Status.IDLE) dispatch(getAuthStatus())
-    }, [userStatus, dispatch])
 
     useEffect(() => {
         if (mergeCart && user) {
@@ -74,7 +71,7 @@ const Cart = () => {
 
     const userCart = useMemo(() => {
         if (carts.length > 0) {
-            if (user) {
+            if (user && user.role !== Role.ADMIN) {
                 return [...carts.filter((cart) => cart.userId === user?.id)]
             }
             return [...carts.filter((cart) => !cart.userId)]

@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { Provider } from 'react-redux'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import LogIn from './LogIn'
-import { createTestStore, guestAuth } from '../test/test-utils'
+import { createTestStore, customerAuth, guestAuth } from '../test/test-utils'
+
+const CartStub = () => {
+    const { state } = useLocation()
+    const mergeCart = (state as { mergeCart?: boolean } | null)?.mergeCart
+    return <p>cart page merge={String(mergeCart)}</p>
+}
 
 const renderLogIn = () => {
     const store = createTestStore({ auth: guestAuth() })
@@ -16,6 +22,25 @@ const renderLogIn = () => {
                 <MemoryRouter initialEntries={['/login']}>
                     <HelmetProvider>
                         <LogIn />
+                    </HelmetProvider>
+                </MemoryRouter>
+            </Provider>
+        </GoogleOAuthProvider>,
+    )
+}
+
+const renderLoggedInLogIn = (state?: { mergeCart?: boolean }) => {
+    const store = createTestStore({ auth: customerAuth() })
+    return render(
+        <GoogleOAuthProvider clientId="test-client-id">
+            <Provider store={store}>
+                <MemoryRouter initialEntries={[{ pathname: '/login', state }]}>
+                    <HelmetProvider>
+                        <Routes>
+                            <Route path="/login" element={<LogIn />} />
+                            <Route path="/cart" element={<CartStub />} />
+                            <Route path="/" element={<p>home page</p>} />
+                        </Routes>
                     </HelmetProvider>
                 </MemoryRouter>
             </Provider>
@@ -52,5 +77,17 @@ describe('LogIn page', () => {
         await user.click(screen.getByRole('button', { name: 'Login' }))
 
         expect(screen.getByText('Please insert email in correct format.')).toBeInTheDocument()
+    })
+
+    it('sends an already signed in customer back to the home page', () => {
+        renderLoggedInLogIn()
+
+        expect(screen.getByText('home page')).toBeInTheDocument()
+    })
+
+    it('carries the pending cart merge to the cart for a signed in customer', () => {
+        renderLoggedInLogIn({ mergeCart: true })
+
+        expect(screen.getByText('cart page merge=true')).toBeInTheDocument()
     })
 })

@@ -16,6 +16,10 @@ coverage
 .bugs
 docs
 
+# Agent instruction files stay local, like docs
+AGENTS.md
+CLAUDE.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

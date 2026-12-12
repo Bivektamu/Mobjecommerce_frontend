@@ -5,6 +5,8 @@ import { GoogleOAuthProvider } from '@react-oauth/google'
 
 import Preloader from './components/ui/Preloader'
 import Contact from './pages/Contact'
+import PrivateRoute from './pages/Private'
+import { Role } from './store/types'
 const DashBoard = lazy(() => import('./pages/admin/DashBoard'))
 const Products = lazy(() => import('./pages/admin/Products'))
 const SignIn = lazy(() => import('./pages/admin/SignIn'))
@@ -13,7 +15,7 @@ const EditProduct = lazy(() => import('./components/admin/EditProduct'))
 const Orders = lazy(() => import('./pages/admin/Orders'))
 const Customers = lazy(() => import('./pages/admin/Customers'))
 const Reviews = lazy(() => import('./pages/admin/Reviews'))
-const AdminPrivateRoute = lazy(() => import('./pages/admin/Private'))
+const AdminShell = lazy(() => import('./pages/admin/AdminShell'))
 
 const Cart = lazy(() => import('./pages/Cart'))
 const Fail = lazy(() => import('./pages/checkout/Fail'))
@@ -21,7 +23,7 @@ const Fail = lazy(() => import('./pages/checkout/Fail'))
 const AddressBook = lazy(() => import('./pages/account/AddressBook'))
 const ChangePassword = lazy(() => import('./pages/account/ChangePassword'))
 const AccountDetails = lazy(() => import('./pages/account/AccountDetails'))
-const Account = lazy(() => import('./pages/account/Account'))
+const AccountShell = lazy(() => import('./pages/account/AccountShell'))
 const UserOrders = lazy(() => import('./pages/account/Orders'))
 const UserOrderDetails = lazy(() => import('./pages/account/UserOrderDetails'))
 const WishList = lazy(() => import('./pages/account/WishList'))
@@ -86,36 +88,41 @@ const router = createBrowserRouter([
 
             {
                 path: '/account',
-                element: <Account />,
+                element: <PrivateRoute requireRole={Role.CUSTOMER} redirectTo="/login" />,
                 children: [
                     {
-                        path: 'orders',
-                        element: <UserOrders />,
-                    },
-                    {
-                        path: 'orders/:orderNumber',
-                        element: <UserOrderDetails />,
-                    },
-                    {
-                        path: 'wishlist',
-                        element: <WishList />,
-                    },
-                    {
-                        path: 'address-book',
-                        element: <AddressBook />,
-                    },
-                    {
-                        path: 'change-password',
-                        element: <ChangePassword />,
-                    },
-                    {
-                        path: 'details',
-                        element: <AccountDetails />,
-                    },
+                        element: <AccountShell />,
+                        children: [
+                            {
+                                path: 'orders',
+                                element: <UserOrders />,
+                            },
+                            {
+                                path: 'orders/:orderNumber',
+                                element: <UserOrderDetails />,
+                            },
+                            {
+                                path: 'wishlist',
+                                element: <WishList />,
+                            },
+                            {
+                                path: 'address-book',
+                                element: <AddressBook />,
+                            },
+                            {
+                                path: 'change-password',
+                                element: <ChangePassword />,
+                            },
+                            {
+                                path: 'details',
+                                element: <AccountDetails />,
+                            },
 
-                    {
-                        index: true,
-                        element: <Navigate to="details" replace />,
+                            {
+                                index: true,
+                                element: <Navigate to="orders" replace />,
+                            },
+                        ],
                     },
                 ],
             },
@@ -138,43 +145,48 @@ const router = createBrowserRouter([
             },
             {
                 path: '/admin',
-                element: <AdminPrivateRoute />,
+                element: <PrivateRoute requireRole={Role.ADMIN} redirectTo="/admin/login" />,
                 children: [
                     {
-                        index: true,
-                        element: <Navigate to="dashboard" replace />,
-                    },
-                    {
-                        path: 'products',
-                        element: <Products />,
-                    },
-                    {
-                        path: 'products/:slug',
-                        element: <EditProduct />,
-                    },
+                        element: <AdminShell />,
+                        children: [
+                            {
+                                index: true,
+                                element: <Navigate to="dashboard" replace />,
+                            },
+                            {
+                                path: 'products',
+                                element: <Products />,
+                            },
+                            {
+                                path: 'products/:slug',
+                                element: <EditProduct />,
+                            },
 
-                    {
-                        path: 'products/add',
-                        element: <AddProduct />,
-                    },
-                    {
-                        path: 'dashboard',
-                        element: <DashBoard />,
-                    },
+                            {
+                                path: 'products/add',
+                                element: <AddProduct />,
+                            },
+                            {
+                                path: 'dashboard',
+                                element: <DashBoard />,
+                            },
 
-                    {
-                        path: 'orders',
-                        element: <Orders />,
-                    },
+                            {
+                                path: 'orders',
+                                element: <Orders />,
+                            },
 
-                    {
-                        path: 'customers',
-                        element: <Customers />,
-                    },
+                            {
+                                path: 'customers',
+                                element: <Customers />,
+                            },
 
-                    {
-                        path: 'reviews',
-                        element: <Reviews />,
+                            {
+                                path: 'reviews',
+                                element: <Reviews />,
+                            },
+                        ],
                     },
                 ],
             },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStoreDispatch } from '../../store/index'
-import { getAuthStatus, useAuth } from '../../store/slices/authSlice'
+import { useAuth } from '../../store/slices/authSlice'
 import { Elements } from '@stripe/react-stripe-js'
 import { LiaSpinnerSolid } from 'react-icons/lia'
 
@@ -29,7 +29,7 @@ import { stripePromise } from '../../lib/stripe'
 
 const Checkout = () => {
     const dispatch = useStoreDispatch()
-    const { user: authUser, status: authStatus } = useAuth()
+    const { user: authUser } = useAuth()
     const { user, status } = useUser()
 
     const navigate = useNavigate()
@@ -65,10 +65,6 @@ const Checkout = () => {
             )
         },
     })
-
-    useEffect(() => {
-        if (authStatus === Status.IDLE) dispatch(getAuthStatus())
-    }, [authStatus, dispatch])
 
     useEffect(() => {
         if (status === Status.IDLE && authUser) dispatch(getUser(authUser.id))

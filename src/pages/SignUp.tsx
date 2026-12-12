@@ -1,19 +1,19 @@
 import { useEffect } from 'react'
-import { Action, Toast, Toast_Vairant, Role, Status } from '../store/types'
+import { Action, Role, Status, Toast, Toast_Vairant } from '../store/types'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { v4 as uuidv4 } from 'uuid'
 import { useStoreDispatch } from '../store'
-import { useAuth, getAuthStatus } from '../store/slices/authSlice'
+import { useAuth } from '../store/slices/authSlice'
 import BreadCrumbs from '../components/layout/BreadCrumbs'
 import { resetUserAction, useUser } from '../store/slices/userSlice'
 import { addToast } from '../store/slices/toastSlice'
 import PageWrapper from '../components/ui/PageWrapper'
 import SignUpForm from '../components/forms/SignUpForm'
 import { Helmet } from 'react-helmet-async'
+import Preloader from '../components/ui/Preloader'
 
 const SignUp = () => {
     const navigate = useNavigate()
-
     const [searchParams] = useSearchParams()
 
     const dispatch = useStoreDispatch()
@@ -21,9 +21,7 @@ const SignUp = () => {
 
     const { user, error: userError, action } = useUser()
 
-    useEffect(() => {
-        if (status === Status.IDLE) dispatch(getAuthStatus())
-    }, [status, dispatch])
+    const wantsCheckout = Boolean(searchParams.get('cart'))
 
     useEffect(() => {
         if (user && action === Action.ADD) {
@@ -33,16 +31,16 @@ const SignUp = () => {
                 msg: 'Your account has been created succesfully. Please login now.',
             }
 
-            if (searchParams.get('cart')) newToast.msg = 'Your accound has been created.'
+            if (wantsCheckout) newToast.msg = 'Your accound has been created.'
 
             dispatch(addToast(newToast))
 
-            if (searchParams.get('cart')) return navigate('/checkout')
+            if (wantsCheckout) return navigate('/checkout')
 
             dispatch(resetUserAction())
             return navigate('/login')
         }
-    }, [user, action, dispatch, navigate, searchParams])
+    }, [user, action, dispatch, navigate, wantsCheckout])
 
     useEffect(() => {
         if (userError) {
@@ -55,12 +53,11 @@ const SignUp = () => {
         }
     }, [userError, dispatch])
 
-    if (searchParams.get('cart') && isLoggedIn) {
-        return <Navigate to="/checkout" />
-    }
+    if (status === Status.PENDING || status === Status.IDLE) return <Preloader />
 
     if (isLoggedIn && authUser?.role === Role.CUSTOMER) {
-        return <Navigate to="/" />
+        if (wantsCheckout) return <Navigate to="/checkout" replace />
+        return <Navigate to="/" replace />
     }
 
     return (

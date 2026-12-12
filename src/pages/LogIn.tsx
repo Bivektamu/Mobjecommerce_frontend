@@ -1,12 +1,11 @@
 import { useEffect } from 'react'
 import { Role, Status, Toast, Toast_Vairant } from '../store/types'
 import { useStoreDispatch } from '../store/index'
-import { useAuth, getAuthStatus, logInGoogleUser } from '../store/slices/authSlice'
+import { useAuth, logInGoogleUser } from '../store/slices/authSlice'
 
 import BreadCrumbs from '../components/layout/BreadCrumbs'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import CustomNavLink from '../components/CustomNavLink'
-import { useCart } from '../store/slices/cartSlice'
 import PageWrapper from '../components/ui/PageWrapper'
 import LoginForm from '../components/forms/LoginForm'
 import { addToast } from '../store/slices/toastSlice'
@@ -20,30 +19,9 @@ import { Helmet } from 'react-helmet-async'
 const LogIn = () => {
     const location = useLocation()
     const mergeCart = location?.state?.mergeCart
-    const navigate = useNavigate()
-
     const dispatch = useStoreDispatch()
     const { isLoggedIn, user, status } = useAuth()
-    const { cart } = useCart()
-
     const { login, loading, data, error } = useGoogleAuth()
-
-    useEffect(() => {
-        if (status === Status.IDLE) {
-            dispatch(getAuthStatus())
-            return
-        }
-        if (status === Status.FULFILLED) {
-            if (isLoggedIn && user?.role === Role.CUSTOMER) {
-                if (mergeCart) {
-                    return navigate('/cart', {
-                        state: { mergeCart },
-                    })
-                }
-                return navigate('/')
-            }
-        }
-    }, [status, dispatch, isLoggedIn, user, navigate, cart, mergeCart])
 
     useEffect(() => {
         const toast: Toast = {
@@ -79,6 +57,12 @@ const LogIn = () => {
                 <Preloader />
             </>
         )
+
+    if (isLoggedIn && user?.role === Role.CUSTOMER) {
+        if (mergeCart) return <Navigate to="/cart" state={{ mergeCart }} replace />
+        return <Navigate to="/" replace />
+    }
+    if (status === Status.PENDING || status === Status.IDLE) return <Preloader />
 
     return (
         <PageWrapper>

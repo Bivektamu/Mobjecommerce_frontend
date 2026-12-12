@@ -1,8 +1,8 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useState } from 'react'
 import { CreateUserForm, Status, Role, Toast, Toast_Vairant, LoginInput } from '../../store/types'
-import { useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useStoreDispatch } from '../../store'
-import { useAuth, loginAdmin, getAuthStatus } from '../../store/slices/authSlice'
+import { useAuth, loginAdmin } from '../../store/slices/authSlice'
 import Preloader from '../../components/ui/Preloader'
 import { v4 as uuidv4 } from 'uuid'
 import { addToast } from '../../store/slices/toastSlice'
@@ -11,28 +11,11 @@ import { Helmet } from 'react-helmet-async'
 
 const SignIn = () => {
     const dispatch = useStoreDispatch()
-    const auth = useAuth()
-    const { isLoggedIn, status, user } = auth
-
-    const navigate = useNavigate()
-
-    useEffect(() => {
-        if (status === Status.IDLE) dispatch(getAuthStatus())
-    }, [status, dispatch])
+    const { isLoggedIn, status, user } = useAuth()
 
     const [email, setEmail] = useState('admin@gmail.com')
     const [password, setPassword] = useState('Password@123')
     const [errors, setErrors] = useState<Partial<Pick<CreateUserForm, 'email' | 'password'>>>({})
-
-    useEffect(() => {
-        if (status === Status.IDLE) {
-            dispatch(getAuthStatus())
-            return
-        } else if (status === Status.FULFILLED) {
-            if (isLoggedIn && user?.role === Role.ADMIN) navigate('/admin/dashboard')
-            return
-        }
-    }, [status, isLoggedIn, user, dispatch, navigate])
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault()
@@ -73,15 +56,13 @@ const SignIn = () => {
                 dispatch(addToast(toast))
             })
     }
-    if (status === Status.PENDING || (isLoggedIn && user?.role !== Role.CUSTOMER))
-        return (
-            <>
-                <Helmet>
-                    <title>Signing You In... | Mobje Commerce</title>
-                </Helmet>
-                <Preloader />
-            </>
-        )
+
+    if (status === Status.PENDING || status === Status.IDLE) return <Preloader />
+
+    if (isLoggedIn && user?.role === Role.ADMIN) {
+        return <Navigate to="/admin/dashboard" replace />
+    }
+
     return (
         <section className="w-full h-dvh flex justify-center items-center px-4">
             <Helmet>
