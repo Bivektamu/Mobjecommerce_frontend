@@ -45,21 +45,12 @@ const BillingForm = ({ setBilling, closeModal, email }: Props) => {
         }
     }, [user])
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(formData).length > 0) {
-            Object.keys(formData).map((key) => {
-                if (formData[key as keyof BillingDetails]) {
-                    setFormErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [formData])
-
     const { street, postcode, state, city, country, building } = formData
 
     const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
         e.stopPropagation()
+        const elementName = e.target.name
+        if (formErrors[elementName]) setFormErrors((prev) => ({ ...prev, [elementName]: '' }))
         if (e.target.type === 'checkbox') {
             setFormData((prev) => ({
                 ...prev,
@@ -68,18 +59,20 @@ const BillingForm = ({ setBilling, closeModal, email }: Props) => {
         } else
             setFormData((prev) => ({
                 ...prev,
-                [e.target.name]: e.target.value,
+                [elementName]: e.target.value,
             }))
     }
 
     const postCodeHandler = (e: ChangeEvent<HTMLInputElement>) => {
         // e.stopPropagation()
         if (!e.target.value) {
+            if (formErrors.postcode) setFormErrors((prev) => ({ ...prev, postcode: '' }))
             setFormData((prev) => ({
                 ...prev,
                 postcode: '',
             }))
         } else if (Number(e.target.value)) {
+            if (formErrors.postcode) setFormErrors((prev) => ({ ...prev, postcode: '' }))
             setFormData((prev) => ({
                 ...prev,
                 postcode: e.target.value,

@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useState } from 'react'
+import React, { FormEvent, useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import { useStoreDispatch } from '../../store'
 import { CreateUserForm, FormError, ValidateSchema } from '../../store/types'
@@ -17,21 +17,12 @@ const SignUpForm = () => {
     const [errors, setErrors] = useState<FormError>({})
     const [showPass, setShowPass] = useState(false)
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(userForm).length > 0) {
-            Object.keys(userForm).map((key) => {
-                if (userForm[key as keyof typeof userForm]) {
-                    setErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [userForm])
-
     const { firstName, lastName, email, password } = userForm
 
     const changeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setUserForm({ ...userForm, [e.target.name]: e.target.value })
+        const elementName = e.target.name
+        if (errors[elementName]) setErrors((prev) => ({ ...prev, [elementName]: '' }))
+        setUserForm({ ...userForm, [elementName]: e.target.value })
     }
 
     const handleSubmit = (e: FormEvent) => {

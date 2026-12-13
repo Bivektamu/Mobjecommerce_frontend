@@ -55,19 +55,10 @@ function ChangePasswordForm() {
         }
     }, [data, dispatch])
 
-    useEffect(() => {
-        if (Object.keys(formData).length > 0) {
-            Object.keys(formData).map((key) => {
-                if (formData[key as keyof typeof formData]) {
-                    setErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [formData])
-
     const onChange = (e: ChangeEvent<HTMLInputElement>) => {
-        e.preventDefault()
-        setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+        const elementName = e.target.name
+        if (errors[elementName]) setErrors((prev) => ({ ...prev, [elementName]: '' }))
+        setFormData((prev) => ({ ...prev, [elementName]: e.target.value }))
     }
 
     const handleSubmit = (e: FormEvent) => {

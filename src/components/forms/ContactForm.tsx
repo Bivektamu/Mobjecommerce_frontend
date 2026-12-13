@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useState } from 'react'
+import React, { FormEvent, useState } from 'react'
 import { ContactForm as ContactFormType, FormError, ValidateSchema } from '../../store/types'
 import validateForm from '../../utils/validate'
 
@@ -19,23 +19,14 @@ const ContactForm = () => {
 
     const [errors, setErrors] = useState<FormError>({})
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(userForm).length > 0) {
-            Object.keys(userForm).map((key) => {
-                if (userForm[key as keyof typeof userForm]) {
-                    setErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [userForm])
-
     const { firstName, lastName, email, orderNumber, subject, message } = userForm
 
     const changeHandler = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     ) => {
-        setUserForm({ ...userForm, [e.target.name]: e.target.value })
+        const elementName = e.target.name
+        if (errors[elementName]) setErrors((prev) => ({ ...prev, [elementName]: '' }))
+        setUserForm({ ...userForm, [elementName]: e.target.value })
         if (e.target.name === 'subject') {
             switch (e.target.value) {
                 case 'returns/refunds':

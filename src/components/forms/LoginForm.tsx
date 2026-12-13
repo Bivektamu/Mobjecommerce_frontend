@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import {
     FormError,
@@ -27,21 +27,13 @@ const LoginForm = () => {
     })
     const [errors, setErrors] = useState<FormError>({} as FormError)
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(formData).length > 0) {
-            Object.keys(formData).map((key) => {
-                if (formData[key as keyof typeof formData]) {
-                    setErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [formData])
-
     const { email, password } = formData
 
     const changeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value })
+        e.preventDefault()
+        const elementName = e.target.name
+        if (errors[elementName]) setErrors((prev) => ({ ...prev, [elementName]: '' }))
+        setFormData({ ...formData, [elementName]: e.target.value })
     }
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault()

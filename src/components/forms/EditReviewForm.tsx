@@ -50,23 +50,13 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
 
     useEffect(() => {
         if (stars) {
+            setFormErrors((prev) => (prev.rating ? { ...prev, rating: '' } : prev))
             setFormData((prev) => ({ ...prev, rating: stars }))
         }
     }, [stars])
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(formData).length > 0) {
-            Object.keys(formData).map((key) => {
-                if (formData[key as keyof EditReviewInput]) {
-                    setFormErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [formData])
-
     const onChangeHandler = (e: ChangeEvent<HTMLTextAreaElement>) => {
-        e.preventDefault
+        if (formErrors.review) setFormErrors((prev) => ({ ...prev, review: '' }))
         setFormData({ ...formData, review: e.target.value })
     }
     const submitHandler = (e: FormEvent) => {

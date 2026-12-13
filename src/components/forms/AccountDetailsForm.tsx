@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useState } from 'react'
+import React, { FormEvent, useState } from 'react'
 import { CreateUserForm, User, FormError, ValidateSchema } from '../../store/types'
 import validateForm from '../../utils/validate'
 import { ApolloQueryResult, useMutation } from '@apollo/client'
@@ -21,19 +21,10 @@ const AccountDetailsForm = ({ user, refetchQuery }: Prop) => {
     })
     const [errors, setErrors] = useState<FormError>({})
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(formData).length > 0) {
-            Object.keys(formData).map((key) => {
-                if (formData[key as keyof typeof formData]) {
-                    setErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [formData])
-
     const changeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value })
+        const elementName = e.target.name
+        if (errors[elementName]) setErrors((prev) => ({ ...prev, [elementName]: '' }))
+        setFormData({ ...formData, [elementName]: e.target.value })
     }
 
     const submitHandler = (e: FormEvent) => {

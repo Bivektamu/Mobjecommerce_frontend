@@ -67,17 +67,6 @@ const AddProduct = () => {
         category,
     } = formData
 
-    // code to remove error info when fields are typed
-    useEffect(() => {
-        if (Object.keys(formData).length > 0) {
-            Object.keys(formData).map((key) => {
-                if (formData[key as keyof ProductInput]) {
-                    setFormErrors((prev) => ({ ...prev, [key]: '' }))
-                }
-            })
-        }
-    }, [formData])
-
     useEffect(() => {
         if (error) {
             const newToast: Toast = {
@@ -119,6 +108,9 @@ const AddProduct = () => {
         e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     ) => {
         e.stopPropagation()
+
+        const elementName = e.target.name
+        if (formErrors[elementName]) setFormErrors((prev) => ({ ...prev, [elementName]: '' }))
 
         let val: string | string[] | ProductImageInput[] | boolean | number
 
