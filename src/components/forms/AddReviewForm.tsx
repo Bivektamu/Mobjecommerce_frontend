@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
+import { ChangeEvent, Dispatch, FormEvent, SetStateAction, useState } from 'react'
 import { RatingWidget } from '../ui/RatingWidget'
 import { FormError, ReviewInput, Toast, Toast_Vairant, ValidateSchema } from '../../store/types'
 import { useAuth } from '../../store/slices/authSlice'
@@ -18,7 +18,7 @@ type Props = {
 const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
     const dispatch = useStoreDispatch()
 
-    const [addReview, { loading, error }] = useMutation(CREATE_REVIEW, {
+    const [addReview, { loading }] = useMutation(CREATE_REVIEW, {
         onCompleted: () => {
             refetchReviews()
             closeModal()
@@ -27,6 +27,14 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
                 id: uuidv4(),
                 variant: Toast_Vairant.SUCCESS,
                 msg: 'Review submitted successfully',
+            }
+            dispatch(addToast(newToast))
+        },
+        onError: (error) => {
+            const newToast: Toast = {
+                id: uuidv4(),
+                variant: Toast_Vairant.DANGER,
+                msg: error.message,
             }
             dispatch(addToast(newToast))
         },
@@ -40,39 +48,34 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
         review: '',
     } as ReviewInput)
 
-    useEffect(() => {
-        if (user?.id) setFormData((prev) => ({ ...prev, userId: user.id }))
-    }, [user])
-
     const [formErrors, setFormErrors] = useState<FormError>({})
 
     const [stars, setStars] = useState<number | null>(null)
 
-    useEffect(() => {
-        if (stars !== null) {
-            setFormData((prev) => ({ ...prev, rating: stars }))
-            setFormErrors((prev) => ({ ...prev, rating: '' }))
-        }
-    }, [stars])
+    const rateHandler: Dispatch<SetStateAction<number | null>> = (value) => {
+        setStars(value)
+        setFormErrors((prev) => (prev.rating ? { ...prev, rating: '' } : prev))
+    }
 
     const onChangeHandler = (e: ChangeEvent<HTMLTextAreaElement>) => {
-        setFormErrors((prev) => ({ ...prev, review: '' }))
+        if (formErrors.review) setFormErrors((prev) => ({ ...prev, review: '' }))
         setFormData((prev) => ({ ...prev, review: e.target.value }))
     }
     const submitHandler = (e: FormEvent) => {
         e.preventDefault()
+        const enrichedFormData = { ...formData, rating: stars }
 
         const validateSchema: ValidateSchema<unknown>[] = [
             {
                 name: 'rating',
                 type: 'number',
-                value: formData.rating,
+                value: enrichedFormData.rating,
                 msg: 'Please select rating',
             },
             {
                 name: 'review',
                 type: 'text',
-                value: formData.review,
+                value: enrichedFormData.review,
                 msg: 'Please provide review',
             },
         ]
@@ -81,23 +84,13 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
         if (Object.keys(errors).length > 0) {
             return setFormErrors((prev) => ({ ...prev, ...errors }))
         }
+        if (!user?.id) return
         addReview({
             variables: {
-                input: formData,
+                input: { ...enrichedFormData, userId: user.id },
             },
         })
     }
-
-    useEffect(() => {
-        if (error) {
-            const newToast: Toast = {
-                id: uuidv4(),
-                variant: Toast_Vairant.DANGER,
-                msg: error.message,
-            }
-            dispatch(addToast(newToast))
-        }
-    }, [error, dispatch])
 
     return (
         <div className="bg-white rounded-lg">
@@ -109,7 +102,7 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
                             <p className="capitalize font-medium text-slate-600 text-sm block mb-2 w-full">
                                 Overall rating
                             </p>
-                            <RatingWidget maxStars={5} setStars={setStars} stars={stars} />
+                            <RatingWidget maxStars={5} setStars={rateHandler} stars={stars} />
                             {formErrors.rating && (
                                 <span className="text-red-500 text-xs">{formErrors.rating}</span>
                             )}

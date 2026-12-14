@@ -29,14 +29,23 @@ import { stripePromise } from '../../lib/stripe'
 
 const Checkout = () => {
     const dispatch = useStoreDispatch()
-    const { user: authUser } = useAuth()
     const { user, status } = useUser()
+    const { user: authUser } = useAuth()
 
     const navigate = useNavigate()
     const location = useLocation()
     const [clientSecret, setClientSecret] = useState<string | null>(null)
-    const [disabled, setDisabled] = useState(false)
     const [emailError, setEmailError] = useState<string | null>(null)
+    const [checkoutDetails, setCheckOutDetails] = useState<CheckOutDetails>({
+        shipping: null,
+        email: '',
+        billing: null,
+        items: [],
+    })
+
+    const newOrder: OrderInput | null = location.state?.order
+        ? (location.state.order as OrderInput)
+        : null
 
     const [createPaymentIntent, { loading }] = useMutation(CREATE_PAYMENT_INTENT, {
         onCompleted(data) {
@@ -66,22 +75,6 @@ const Checkout = () => {
         },
     })
 
-    useEffect(() => {
-        if (status === Status.IDLE && authUser) dispatch(getUser(authUser.id))
-    }, [status, dispatch, authUser])
-
-    const [checkoutDetails, setCheckOutDetails] = useState<CheckOutDetails>({
-        shipping: null,
-        email: '',
-        billing: null,
-        items: [],
-    })
-
-    const newOrder: OrderInput | null = useMemo(() => {
-        const order = location.state?.order ? (location.state.order as OrderInput) : null
-        return order
-    }, [location])
-
     const stripeOptions = useMemo(() => {
         if (clientSecret) {
             return {
@@ -92,32 +85,25 @@ const Checkout = () => {
     }, [clientSecret])
 
     useEffect(() => {
+        if (status === Status.IDLE && authUser) dispatch(getUser(authUser?.id))
+    }, [status, authUser, dispatch])
+
+    useEffect(() => {
         if (!newOrder || Object.keys(newOrder).length < 1 || newOrder.items.length < 1) {
             return navigate('/')
         }
-        const items = structuredClone(newOrder.items).map(
-            ({ imgUrl: _imgUrl, price: _price, ...rest }) => rest,
-        )
-        setCheckOutDetails((prev) => ({ ...prev, items }))
     }, [newOrder, navigate])
 
-    const { shipping, billing, items, email } = checkoutDetails
+    const { shipping, billing, email } = checkoutDetails
 
-    useEffect(() => {
-        const billingReady = Boolean(billing?.name && billing?.email)
+    const disabled = useMemo(() => {
         const contactReady = Boolean(user || email)
 
-        setDisabled(loading || !shipping || !billing || !billingReady || !contactReady)
+        return loading || !shipping || !billing || !contactReady
     }, [loading, shipping, billing, email, user])
 
-    useEffect(() => {
-        if (email) {
-            setEmailError(null)
-        }
-    }, [email])
-
     const clickHandler = () => {
-        if (shipping && billing && items.length > 0) {
+        if (shipping && billing && newOrder && newOrder.items.length > 0) {
             const validateSchema: ValidateSchema<unknown>[] = [
                 {
                     name: 'email',
@@ -132,13 +118,14 @@ const Checkout = () => {
 
             if (!clientSecret) {
                 const input: PaymentIntent = {
-                    items,
+                    items: newOrder.items,
                     shippingAddress: shipping,
                     billingAddress: billing,
                 }
                 if (email) {
                     input.email = email
                 }
+
                 createPaymentIntent({
                     variables: {
                         input,
@@ -182,12 +169,13 @@ const Checkout = () => {
                                             type="text"
                                             className="border-[1px] outline-none bg-slate-50 block px-3 py-2 rounded w-full max-w-[400px] md:text-sm text-xs placeholder:font-normal"
                                             value={email}
-                                            onChange={(e) =>
+                                            onChange={(e) => {
+                                                setEmailError(null)
                                                 setCheckOutDetails((prev) => ({
                                                     ...prev,
                                                     email: e.target.value,
                                                 }))
-                                            }
+                                            }}
                                         />
                                         {emailError && (
                                             <span className="text-red-500 text-xs text-left block mt-2">

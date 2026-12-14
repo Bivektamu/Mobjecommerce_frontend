@@ -1,4 +1,4 @@
-import { ChangeEvent, MouseEvent, useEffect, useState } from 'react'
+import { ChangeEvent, MouseEvent, useMemo, useState } from 'react'
 import { Cart, Colour, Product, Toast, Toast_Vairant } from '../store/types'
 import { useProduct } from '../store/slices/productSlice'
 import { useStoreDispatch } from '../store'
@@ -19,15 +19,14 @@ const CartItem = ({ cartItem }: Props) => {
     const dispatch = useStoreDispatch()
     const { products } = useProduct()
 
-    const [product, setProduct] = useState<Product | null>(null)
     const [showModal, setShowModal] = useState(false)
-    useEffect(() => {
+    const product = useMemo(() => {
         if (products.length > 0) {
-            const productExist: Product | undefined = products.find(
-                (p: Product) => p.id === cartItem.productId,
-            )
-            setProduct(productExist || null)
+            const productExist: Product | null =
+                products.find((p: Product) => p.id === cartItem.productId) || null
+            return productExist
         }
+        return null
     }, [products, cartItem])
 
     const rangeHandler = (e: MouseEvent<HTMLButtonElement>, type: string) => {

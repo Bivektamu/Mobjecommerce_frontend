@@ -92,8 +92,6 @@ const Cart = () => {
                 color: item.color as Colour,
                 quantity: item.quantity,
                 size: item.size as Size,
-                price: item.price as number,
-                imgUrl: item.imgUrl,
             }))
 
             const order: OrderInput = {
@@ -129,7 +127,13 @@ const Cart = () => {
                         <p className="font-semibold md:text-xl text-lg pb-4 border-b-[1px] border-slate-200 md:mb-12 mb-6">
                             Your Cart
                         </p>
-                        {userCart.length < 1 ? (
+                        {status === Status.REJECTED ? (
+                            <p className="md:text-sm text-xs">
+                                Sorry, we are having network issue at the moment.
+                                <br />
+                                Please reload or come back later...
+                            </p>
+                        ) : userCart.length < 1 ? (
                             <p className="md:text-sm text-xs">
                                 Ther are no items in your cart. Please add items to your shopping
                                 cart.
@@ -139,9 +143,10 @@ const Cart = () => {
                         )}
                     </div>
 
-                    {status !== Status.FULFILLED ? (
+                    {status === Status.PENDING ? (
                         <SquareLoader square={1} squareClass="lg:w-1/3 w-full h-[400px]" />
                     ) : (
+                        status === Status.FULFILLED &&
                         newOrder &&
                         newOrder?.subTotal > 0 && (
                             <div className="lg:w-1/3 w-full border-slate-200 border-[1px] p-6">

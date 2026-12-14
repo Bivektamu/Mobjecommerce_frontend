@@ -1,6 +1,6 @@
 import { Product, Status } from '../../store/types'
 import GridLoader from '../ui/GridLoader'
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import ProductCard from '../ui/ProductCard'
 
 type Props = {
@@ -9,14 +9,11 @@ type Props = {
 }
 
 const FeaturedLatest = ({ products, status }: Props) => {
-    const [sortProducts, setSortProducts] = useState<Product[]>([])
     const [isFeatured, setIsFeatured] = useState(true)
 
-    useEffect(() => {
-        if (isFeatured) setSortProducts(products.filter((product) => product.featured).slice(0, 4))
-        else {
-            setSortProducts(products.slice(products.length - 4))
-        }
+    const sortProducts = useMemo(() => {
+        if (isFeatured) return [...products.filter((product) => product.featured).slice(0, 4)]
+        else return [...products.slice(products.length - 4)]
     }, [isFeatured, products])
 
     return (

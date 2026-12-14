@@ -167,7 +167,7 @@ describe('Checkout page', () => {
         expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
     })
 
-    it('creates the payment intent with the customer name and email in billing', async () => {
+    it('creates the payment intent with the shipping address as billing', async () => {
         const createPaymentIntent = vi.fn()
         useMutationMock.mockReturnValue([createPaymentIntent, { loading: false }])
         useQueryMock.mockImplementation((query: { loc?: { source?: { body?: string } } }) => {
@@ -212,17 +212,20 @@ describe('Checkout page', () => {
             expect.objectContaining({
                 variables: expect.objectContaining({
                     input: expect.objectContaining({
-                        billingAddress: expect.objectContaining({
-                            name: 'Jane Doe',
-                            email: 'jane@example.com',
-                        }),
+                        billingAddress: {
+                            street: '1 Market Street',
+                            city: 'Sydney',
+                            postcode: '2000',
+                            country: 'Australia',
+                            state: 'NSW',
+                        },
                     }),
                 }),
             }),
         )
     })
 
-    it('keeps Continue disabled while billing has no name or email', async () => {
+    it('enables Continue for a customer with no name or email once the address is synced', async () => {
         useMutationMock.mockReturnValue([vi.fn(), { loading: false }])
         mockAddressAndProductQueries([address])
 
@@ -242,7 +245,7 @@ describe('Checkout page', () => {
         renderCheckout(store)
 
         await screen.findByRole('combobox')
-        expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled())
     })
 
     it('raises a danger toast when the payment intent request fails', () => {

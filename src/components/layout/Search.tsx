@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useState } from 'react'
+import { ChangeEvent, useMemo, useState } from 'react'
 import { IoIosSearch } from 'react-icons/io'
 
 import { Link } from 'react-router-dom'
@@ -10,22 +10,20 @@ type Props = {
 
 const Search = ({ data }: Props) => {
     const [text, setText] = useState('')
-    const [filteredDataList, setFilteredList] = useState<Product[]>([])
     const [isFocus, setIsFocus] = useState(false)
 
-    useEffect(() => {
+    const filteredDataList = useMemo(() => {
+        let tempList: Product[] = []
         if (text.length > 0) {
             const filteredData = data.filter((item) =>
                 item.title.toLowerCase().includes(text.toLowerCase()),
             )
             if (filteredData.length > 0) {
-                setFilteredList([...filteredData])
-            } else {
-                setFilteredList([])
+                tempList = [...filteredData]
             }
-        } else {
-            setFilteredList([])
         }
+
+        return tempList
     }, [text, data])
 
     const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {

@@ -388,10 +388,7 @@ export interface LowStockProduct {
     sku: string
 }
 
-export interface BillingDetails extends Omit<Address, 'id' | 'setaAsDefault' | 'label'> {
-    name: string
-    email: string
-}
+export interface BillingDetails extends Omit<Address, 'id' | 'setAsDefault' | 'label'> {}
 
 export interface CheckOutDetails {
     email: string

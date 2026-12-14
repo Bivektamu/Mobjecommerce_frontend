@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useState } from 'react'
+import { MouseEvent, useEffect, useMemo, useState } from 'react'
 import { Toast, Toast_Vairant, User } from '../../store/types'
 import { v4 as uuidv4 } from 'uuid'
 import useAvatar from '../hooks/useAvatar'
@@ -18,7 +18,6 @@ const UserTile = ({ user, refetchUsers }: Props) => {
 
     const { avatar, setAvatarEmail } = useAvatar()
     const [showModal, setShowModal] = useState(false)
-    const [userAddress, setUserAddress] = useState('Not Available')
 
     useEffect(() => {
         if (user.email) {
@@ -26,13 +25,13 @@ const UserTile = ({ user, refetchUsers }: Props) => {
         }
     }, [user.email, setAvatarEmail])
 
-    useEffect(() => {
+    const userAddress = useMemo(() => {
         if (user.address.length > 0) {
             const defaultAddress = user.address.find((add) => add.setAsDefault)
-            setUserAddress(
-                ` ${defaultAddress?.building ? defaultAddress.building + ',' : ''} ${defaultAddress?.street}, ${defaultAddress?.city}, ${defaultAddress?.state.toUpperCase()}, ${defaultAddress?.postcode} `,
-            )
+            return `${defaultAddress?.building ? defaultAddress.building + ',' : ''} ${defaultAddress?.street}, ${defaultAddress?.city}, ${defaultAddress?.state.toUpperCase()}, ${defaultAddress?.postcode}`
         }
+
+        return 'Not Available'
     }, [user.address])
 
     const deleteHandler = async (e: MouseEvent<HTMLButtonElement>) => {

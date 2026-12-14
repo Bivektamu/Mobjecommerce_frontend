@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react'
+import { ChangeEvent, FormEvent, useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import {
     Cart,
@@ -34,56 +34,60 @@ function AddToCartForm({ product }: Props) {
     const dispatch = useStoreDispatch()
     const { user } = useAuth()
 
-    const [formData, setFormData] = useState<Cart>({
-        id: '',
-        userId: null,
-        productId: product?.id || '',
+    const [dynamicFormData, setDynamicFormData] = useState<
+        Pick<Cart, 'color' | 'size' | 'quantity'>
+    >({
         color: null,
         size: null,
         quantity: 1,
-        price: product?.price || null,
-        imgUrl: '',
     })
 
     const [formErrors, setFormErrors] = useState<FormError>({})
 
-    // setting product related details to possible cart item
-    useEffect(() => {
+    const enrichedFormData = useMemo(() => {
+        let temp: Cart = {
+            id: '',
+            userId: null,
+            productId: product?.id || '',
+            color: null,
+            size: null,
+            quantity: 1,
+            price: product?.price || null,
+            imgUrl: '',
+        }
         if (product && Object.keys(product).length > 0) {
-            setFormData((prev) => ({
-                ...prev,
+            temp = {
+                ...temp,
                 productId: product?.id,
                 price: product?.price,
                 imgUrl: product?.imgs[0].url,
-            }))
+            }
         }
-    }, [product])
 
-    // code to set userId in cart items
-    useEffect(() => {
-        if (user && user.role === Role.CUSTOMER) {
-            setFormData((prev) => ({
-                ...prev,
-                userId: user.id,
-            }))
-        }
-    }, [user])
+        if (user && user.role === Role.CUSTOMER) temp.userId = user.id
+
+        temp = { ...temp, ...dynamicFormData }
+
+        return temp
+    }, [product, user, dynamicFormData])
 
     //code to filter cart items specific to current user
     const userCart: Cart[] = useMemo(() => {
         if (user) {
             return cart.filter(
                 (cartItem: Cart) =>
-                    cartItem.userId === user.id && cartItem.productId === formData.productId,
+                    cartItem.userId === user.id &&
+                    cartItem.productId === enrichedFormData.productId,
             )
         } else {
             return cart.filter(
-                (cartItem: Cart) => !cartItem.userId && cartItem.productId === formData.productId,
+                (cartItem: Cart) =>
+                    !cartItem.userId && cartItem.productId === enrichedFormData.productId,
             )
         }
-    }, [user, cart, formData.productId])
+    }, [user, cart, enrichedFormData.productId])
 
-    const { color, size, quantity, productId } = formData
+    const { color, size, quantity } = dynamicFormData
 
     // code to check if item already exists in cart or not
     const itemExists = useMemo(() => {
@@ -107,12 +111,12 @@ function AddToCartForm({ product }: Props) {
             if (parseInt(value) > product?.quantity) {
                 return
             } else
-                setFormData((prev) => ({
+                setDynamicFormData((prev) => ({
                     ...prev,
                     quantity: Number(value),
                 }))
         } else {
-            setFormData((prev) => ({
+            setDynamicFormData((prev) => ({
                 ...prev,
                 [name]: value,
             }))
@@ -127,15 +131,15 @@ function AddToCartForm({ product }: Props) {
     const rangeHandler = (type: string) => {
         if (!product) return
         if (type === '-') {
-            if (formData.quantity > 0) {
-                setFormData((prev) => ({
+            if (dynamicFormData.quantity > 0) {
+                setDynamicFormData((prev) => ({
                     ...prev,
                     quantity: prev.quantity - 1,
                 }))
             }
         } else {
-            if (formData.quantity < product?.quantity) {
-                setFormData((prev) => ({
+            if (dynamicFormData.quantity < product?.quantity) {
+                setDynamicFormData((prev) => ({
                     ...prev,
                     quantity: prev.quantity + 1,
                 }))
@@ -188,13 +192,14 @@ function AddToCartForm({ product }: Props) {
                 }),
             )
         } else {
+            if (!enrichedFormData.color || !enrichedFormData.size) return
             const productToAdd = {
-                ...formData,
+                ...enrichedFormData,
                 id: generateCartProductId(
                     user?.id || null,
-                    productId,
-                    color as Colour,
-                    size as Size,
+                    enrichedFormData.productId,
+                    enrichedFormData.color,
+                    enrichedFormData.size,
                 ),
             }
             dispatch(addToCart({ ...productToAdd }))
@@ -203,7 +208,7 @@ function AddToCartForm({ product }: Props) {
 
         dispatch(addToast(toast))
 
-        setFormData((prev) => ({
+        setDynamicFormData((prev) => ({
             ...prev,
             color: null,
             size: null,

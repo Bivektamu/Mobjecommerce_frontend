@@ -30,8 +30,6 @@ const PaymentForm = ({ billing, total }: Props) => {
             },
             defaultValues: {
                 billingDetails: {
-                    name: billing.name,
-                    email: billing.email,
                     address: {
                         line1: billing.street,
                         city: billing.city,

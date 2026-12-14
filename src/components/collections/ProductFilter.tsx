@@ -1,4 +1,4 @@
-import { ChangeEvent, Dispatch, SetStateAction, useEffect, useState } from 'react'
+import { ChangeEvent, Dispatch, SetStateAction, useMemo } from 'react'
 import { Colour, Filters, PriceRange, Product, Size, Status } from '../../store/types'
 import TextLoader from '../ui/TextLoader'
 import CircleLoader from '../ui/CircleLoader'
@@ -31,45 +31,33 @@ type FilterKey = {
 }
 
 const ProductFilter = ({ products, status, setFilters, filters }: Props) => {
-    const [cats, setCats] = useState<FilterKey>({})
-    const [colrs, setColrs] = useState<FilterKey>(INIT_COLORS)
-    const [siz, setSiz] = useState<FilterKey>(INIT_SIZES)
+    const siz = useMemo(() => {
+        const tempSizes: FilterKey = { ...INIT_SIZES }
+        filters.sizes.map((item) => (tempSizes[item] = true))
+        return tempSizes
+    }, [filters.sizes])
 
-    useEffect(() => {
+    const colrs = useMemo(() => {
+        const tempColrs: FilterKey = { ...INIT_COLORS }
+        filters.colors.map((col) => (tempColrs[col] = true))
+        return tempColrs
+    }, [filters.colors])
+
+    const cats: FilterKey = useMemo(() => {
+        const tempCats: FilterKey = {}
+
         if (products.length > 0) {
             const categories = new Set(products.map((product: Product) => product.category))
             for (const cat of categories) {
-                setCats((prev) => ({ ...prev, [cat]: false }))
+                tempCats[cat] = false
             }
         }
-    }, [products])
+        if (filters.category.length > 0) {
+            filters.category.map((cat) => (tempCats[cat] = true))
+        }
 
-    useEffect(() => {
-        setCats((prevCats) => {
-            const temp = { ...prevCats }
-
-            if (Object.keys(temp).length === 0) return prevCats
-
-            Object.keys(temp).map((key) => {
-                temp[key] = false
-            })
-            filters.category.map((cat) => (temp[cat] = true))
-            return { ...temp }
-        })
-    }, [filters.category])
-
-    useEffect(() => {
-        const temp = { ...INIT_COLORS }
-
-        filters.colors.map((col) => (temp[col] = true))
-        setColrs({ ...temp })
-    }, [filters.colors])
-
-    useEffect(() => {
-        const tempSizes = { ...INIT_SIZES }
-        filters.sizes.map((item) => (tempSizes[item] = true))
-        setSiz({ ...tempSizes })
-    }, [filters.sizes])
+        return tempCats
+    }, [products, filters.category])
 
     const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {
         e.stopPropagation()
@@ -86,7 +74,7 @@ const ProductFilter = ({ products, status, setFilters, filters }: Props) => {
 
     const priceHandler = (e: ChangeEvent<HTMLInputElement>) => {
         e.stopPropagation()
-        const tempPrice = filters.price
+        const tempPrice = { ...filters.price }
         tempPrice[e.target.name as keyof PriceRange] = e.target.value as number | ''
         setFilters((prev) => ({ ...prev, price: { ...tempPrice } }))
     }

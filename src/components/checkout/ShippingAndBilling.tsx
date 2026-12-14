@@ -46,17 +46,12 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
 
     useEffect(() => {
         if (billingCheck && shipping) {
-            const { id: _id, label: _label, ...address } = shipping
+            const { id: _id, label: _label, setAsDefault: _set, ...address } = shipping
 
             setCheckOutDetails((prev) => ({
                 ...prev,
-                billing: {
-                    ...address,
-                    name: userDetails
-                        ? `${userDetails.firstName} ${userDetails.lastName}`.trim()
-                        : 'guest',
-                    email: userDetails?.email ?? email,
-                },
+                billing: address,
+                email: userDetails?.email ?? email,
             }))
         } else if (!billingCheck) {
             setCheckOutDetails((prev) => ({ ...prev, billing: null }))
