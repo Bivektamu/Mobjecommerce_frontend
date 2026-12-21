@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
+import { ChangeEvent, Dispatch, FormEvent, SetStateAction, useState } from 'react'
 import { RatingWidget } from '../ui/RatingWidget'
 import {
     EditReviewInput,
@@ -24,7 +24,7 @@ type Props = {
 const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
     const dispatch = useStoreDispatch()
 
-    const [editReview, { loading, error }] = useMutation(EDIT_REVIEW, {
+    const [editReview, { loading }] = useMutation(EDIT_REVIEW, {
         onCompleted: () => {
             closeModal()
             refetchReview?.()
@@ -33,6 +33,14 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
                 id: uuidv4(),
                 variant: Toast_Vairant.SUCCESS,
                 msg: 'Review updated successfully',
+            }
+            dispatch(addToast(newToast))
+        },
+        onError: (error) => {
+            const newToast: Toast = {
+                id: uuidv4(),
+                variant: Toast_Vairant.DANGER,
+                msg: error.message,
             }
             dispatch(addToast(newToast))
         },
@@ -46,14 +54,13 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
 
     const [formErrors, setFormErrors] = useState<FormError>({})
 
-    const [stars, setStars] = useState<number | null>(review.rating)
-
-    useEffect(() => {
-        if (stars) {
-            setFormErrors((prev) => (prev.rating ? { ...prev, rating: '' } : prev))
-            setFormData((prev) => ({ ...prev, rating: stars }))
-        }
-    }, [stars])
+    const rateHandler: Dispatch<SetStateAction<number | null>> = (value) => {
+        setFormData((prev) => ({
+            ...prev,
+            rating: typeof value === 'function' ? value(prev.rating) : value,
+        }))
+        setFormErrors((prev) => (prev.rating ? { ...prev, rating: '' } : prev))
+    }
 
     const onChangeHandler = (e: ChangeEvent<HTMLTextAreaElement>) => {
         if (formErrors.review) setFormErrors((prev) => ({ ...prev, review: '' }))
@@ -89,15 +96,6 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
         })
     }
 
-    if (error) {
-        const newToast: Toast = {
-            id: uuidv4(),
-            variant: Toast_Vairant.DANGER,
-            msg: error.message,
-        }
-        dispatch(addToast(newToast))
-    }
-
     return (
         <div className="bg-white rounded-lg">
             <p className="px-8 py-2 border-b-[1px] font-semibold">Create Review</p>
@@ -108,7 +106,11 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
                             <p className="capitalize font-medium text-slate-600 text-sm block mb-2 w-full">
                                 Overall rating
                             </p>
-                            <RatingWidget maxStars={5} setStars={setStars} stars={stars} />
+                            <RatingWidget
+                                maxStars={5}
+                                setStars={rateHandler}
+                                stars={formData.rating}
+                            />
                             {formErrors.rating && (
                                 <span className="text-red-500 text-xs">{formErrors.rating}</span>
                             )}

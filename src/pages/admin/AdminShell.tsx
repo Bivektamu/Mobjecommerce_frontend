@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from '../../components/layout/AdminSidebar'
 import BreadCrumbs from '../../components/layout/BreadCrumbs'
@@ -9,11 +9,9 @@ import ProgressLoader from '../../components/ui/ProgressLoader'
 const AdminShell = () => {
     const { pathname } = useLocation()
 
-    const [isOpen, setIsOpen] = useState(false)
+    const [openPath, setOpenPath] = useState<string | null>(null)
+    const isOpen = openPath === pathname
 
-    useEffect(() => {
-        setIsOpen(false)
-    }, [pathname])
     return (
         <div className="admin-wrapper pt-12 md:pt-0">
             <header className="px-4 py-2 flex items-center justify-between md:hidden fixed top-0 left-0 w-full bg-white z-10">
@@ -22,7 +20,7 @@ const AdminShell = () => {
                     type="button"
                     id="burger-menu"
                     className={`lg:hidden ${isOpen ? 'active' : ''}`}
-                    onClick={() => setIsOpen(!isOpen)}
+                    onClick={() => setOpenPath(isOpen ? null : pathname)}
                 >
                     <span></span>
                 </button>

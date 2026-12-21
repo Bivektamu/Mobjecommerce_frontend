@@ -17,10 +17,11 @@ const Header = () => {
 
     const { products, status } = useProduct()
     const { isLoggedIn, user: authUser } = useAuth()
-    const { setAvatarEmail, avatar } = useAvatar()
     const { user } = useUser()
+    const { avatar } = useAvatar(isLoggedIn ? user?.email : undefined)
 
-    const [isOpen, setIsOpen] = useState(false)
+    const [openPath, setOpenPath] = useState<string | null>(null)
+    const isOpen = openPath === pathname
 
     const dispatch = useStoreDispatch()
 
@@ -33,20 +34,8 @@ const Header = () => {
     useEffect(() => {
         if (authUser && authUser.role === Role.CUSTOMER) {
             dispatch(getUser(authUser.id))
-        } else {
-            setAvatarEmail('')
         }
-    }, [authUser, dispatch, setAvatarEmail])
-
-    useEffect(() => {
-        setIsOpen(false)
-    }, [pathname])
-
-    useEffect(() => {
-        if (user) {
-            setAvatarEmail(user.email)
-        }
-    }, [user, setAvatarEmail])
+    }, [authUser, dispatch])
 
     const logOutHandler = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
@@ -148,7 +137,7 @@ const Header = () => {
                         aria-expanded={isOpen}
                         aria-controls="primary-navigation"
                         className={`lg:hidden ${isOpen ? 'active' : ''}`}
-                        onClick={() => setIsOpen(!isOpen)}
+                        onClick={() => setOpenPath(isOpen ? null : pathname)}
                     >
                         <span></span>
                     </button>

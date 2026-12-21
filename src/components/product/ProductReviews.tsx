@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useState } from 'react'
+import { MouseEvent, useState } from 'react'
 import { useAuth } from '../../store/slices/authSlice'
 import { ReviewUserOnly, Role } from '../../store/types'
 
@@ -20,13 +20,9 @@ const ProductReviews = ({ productId, reviews, refetch }: Props) => {
     const [currentPage, setCurrentPage] = useState(1)
 
     const lastPage = Math.max(1, Math.ceil(reviews.length / REVIEWS_PER_PAGE))
+    const page = Math.min(currentPage, lastPage)
 
-    useEffect(() => {
-        if (currentPage > lastPage) setCurrentPage(lastPage)
-    }, [lastPage, currentPage])
-
-    const reviewsPerPage =
-        currentPage < lastPage ? reviews.slice(0, REVIEWS_PER_PAGE * currentPage) : reviews
+    const reviewsPerPage = page < lastPage ? reviews.slice(0, REVIEWS_PER_PAGE * page) : reviews
 
     const [showModal, setShowModal] = useState(false)
 
@@ -76,9 +72,9 @@ const ProductReviews = ({ productId, reviews, refetch }: Props) => {
                         ))}
                     </div>
                     <button
-                        disabled={currentPage === lastPage}
+                        disabled={page === lastPage}
                         onClick={handlePagination}
-                        className={`border-[1px]  py-2 px-4 rounded text-center  text-sm font-medium text-slate-600 mx-auto block ${currentPage === lastPage ? 'cursor-not-allowed text-slate-200 border-slate-300' : 'cursor-pointer border-slate-600'}`}
+                        className={`border-[1px]  py-2 px-4 rounded text-center  text-sm font-medium text-slate-600 mx-auto block ${page === lastPage ? 'cursor-not-allowed text-slate-200 border-slate-300' : 'cursor-pointer border-slate-600'}`}
                     >
                         Load more reviews
                     </button>

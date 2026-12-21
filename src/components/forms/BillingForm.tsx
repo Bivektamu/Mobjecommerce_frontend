@@ -1,49 +1,23 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
+import { ChangeEvent, FormEvent, useState } from 'react'
 import { BillingDetails, FormError, ValidateSchema } from '../../store/types'
 import validateForm from '../../utils/validate'
-import { useUser } from '../../store/slices/userSlice'
 
 interface Props {
     setBilling: (billing: BillingDetails) => void
     closeModal: () => void
-    email: string | null
 }
 
-const BillingForm = ({ setBilling, closeModal, email }: Props) => {
-    const { user } = useUser()
-
+const BillingForm = ({ setBilling, closeModal }: Props) => {
     const [formData, setFormData] = useState<BillingDetails>({
-        name: '',
-        email: '',
         street: '',
         postcode: '',
         city: '',
         state: '',
         building: '',
         country: '',
-    } as BillingDetails)
+    })
 
     const [formErrors, setFormErrors] = useState<FormError>({})
-
-    useEffect(() => {
-        if (email) {
-            setFormData((prev) => ({
-                ...prev,
-                name: 'guest',
-                email,
-            }))
-        }
-    }, [email])
-
-    useEffect(() => {
-        if (user) {
-            setFormData((prev) => ({
-                ...prev,
-                name: user.firstName + ' ' + user.lastName,
-                email: user.email,
-            }))
-        }
-    }, [user])
 
     const { street, postcode, state, city, country, building } = formData
 

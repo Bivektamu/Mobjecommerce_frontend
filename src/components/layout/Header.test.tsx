@@ -39,6 +39,20 @@ describe('Header accessibility', () => {
         expect(burger).toHaveAttribute('aria-expanded', 'true')
     })
 
+    it('closes the navigation menu when a link changes the route', async () => {
+        const user = userEvent.setup()
+        renderHeader()
+
+        const burger = screen.getByRole('button', { name: 'Toggle navigation menu' })
+
+        await user.click(burger)
+        expect(burger).toHaveAttribute('aria-expanded', 'true')
+
+        await user.click(screen.getByRole('link', { name: 'Collections' }))
+
+        expect(burger).toHaveAttribute('aria-expanded', 'false')
+    })
+
     it('labels the avatar menu trigger', () => {
         renderHeader()
 

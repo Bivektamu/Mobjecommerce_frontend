@@ -1,6 +1,6 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
-import { v4 as uuidv4, v4 } from 'uuid'
-import { Action, Address, FormError, Toast, Toast_Vairant, ValidateSchema } from '../../store/types'
+import { ChangeEvent, FormEvent, useMemo, useState } from 'react'
+import { v4 } from 'uuid'
+import { Address, FormError, Toast, Toast_Vairant, ValidateSchema } from '../../store/types'
 import validateForm from '../../utils/validate'
 import { useUser } from '../../store/slices/userSlice'
 import { useStoreDispatch } from '../../store'
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
-    const { action, user } = useUser()
+    const { user } = useUser()
     const dispatch = useStoreDispatch()
 
     const [updateAddressById] = useMutation(UPDATE_ADDRESS_BY_ID, {
@@ -50,37 +50,34 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
         skip: !addressId,
     })
 
-    const [formData, setFormData] = useState<Address>({
-        id: addressId,
-        street: '',
-        postcode: '',
-        city: '',
-        state: '',
-        label: user ? '' : 'guest',
-        building: '',
-        country: '',
-        setAsDefault: false,
-    } as Address)
-
-    useEffect(() => {
-        if (data && data.userAddress) {
-            const address: Address = stripTypename(data.userAddress)
-            setFormData((prev) => ({ ...prev, ...address }))
+    const loadedAddress = useMemo<Address | null>(() => {
+        if (data?.userAddress) {
+            return stripTypename(data.userAddress) as Address
         }
+        return null
     }, [data])
 
-    const [formErrors, setFormErrors] = useState<FormError>({})
+    const [edits, setEdits] = useState<Partial<Address>>({})
 
-    useEffect(() => {
-        if (action === Action.EDIT) {
-            const newToast: Toast = {
-                id: uuidv4(),
-                variant: Toast_Vairant.SUCCESS,
-                msg: 'Shipping address updated',
-            }
-            dispatch(addToast(newToast))
-        }
-    }, [action, dispatch])
+    const formData: Address = useMemo(
+        () =>
+            ({
+                id: addressId,
+                street: '',
+                postcode: '',
+                city: '',
+                state: '',
+                label: user ? '' : 'guest',
+                building: '',
+                country: '',
+                setAsDefault: false,
+                ...loadedAddress,
+                ...edits,
+            }) as Address,
+        [addressId, user, loadedAddress, edits],
+    )
+
+    const [formErrors, setFormErrors] = useState<FormError>({})
 
     const { street, postcode, state, city, country, label, building, setAsDefault } = formData
 
@@ -89,12 +86,12 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
         const elementName = e.target.name
         if (formErrors[elementName]) setFormErrors((prev) => ({ ...prev, [elementName]: '' }))
         if (e.target.type === 'checkbox') {
-            setFormData((prev) => ({
+            setEdits((prev) => ({
                 ...prev,
                 setAsDefault: e.target.checked,
             }))
         } else
-            setFormData((prev) => ({
+            setEdits((prev) => ({
                 ...prev,
                 [elementName]: e.target.value,
             }))
@@ -104,7 +101,7 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
         e.stopPropagation()
         if (!isNaN(parseInt(e.target.value))) {
             if (formErrors.postcode) setFormErrors((prev) => ({ ...prev, postcode: '' }))
-            setFormData((prev) => ({
+            setEdits((prev) => ({
                 ...prev,
                 postcode: e.target.value,
             }))

@@ -1,76 +1,43 @@
-import { GET_USER_ADDRESSES } from '../../data/query/user.query'
-import { Address, BillingDetails, CheckOutDetails, Role } from '../../store/types'
-import { useQuery } from '@apollo/client'
+import { Address, BillingDetails, Role } from '../../store/types'
 import { GoCheckbox } from 'react-icons/go'
 import { MdOutlineCheckBoxOutlineBlank } from 'react-icons/md'
 import BillingForm from '../../components/forms/BillingForm'
-import { ChangeEvent, memo, useEffect, useMemo, useState } from 'react'
-import { stripTypename } from '@apollo/client/utilities'
+import { ChangeEvent, useState } from 'react'
 import ShippingForm from '../forms/ShippingForm'
 import Modal from '../layout/Modal'
 import TileLoader from '../ui/TileLoader'
 import { useAuth } from '../../store/slices/authSlice'
-import { useUser } from '../../store/slices/userSlice'
 
 interface Props {
-    setCheckOutDetails: React.Dispatch<React.SetStateAction<CheckOutDetails>>
-    checkoutDetails: CheckOutDetails
+    addresses: Address[]
+    addressesLoading: boolean
+    shipping: Address | null
+    billing: BillingDetails | null
+    billingCheck: boolean
+    setShipping: (address: Address) => void
+    setBilling: (billing: BillingDetails) => void
+    setBillingCheck: (checked: boolean) => void
 }
 
-const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props) => {
+const ShippingAndBilling = ({
+    addresses,
+    addressesLoading,
+    shipping,
+    billing,
+    billingCheck,
+    setShipping,
+    setBilling,
+    setBillingCheck,
+}: Props) => {
     const { user } = useAuth()
-    const { user: userDetails } = useUser()
-    const { data, loading } = useQuery(GET_USER_ADDRESSES)
 
     const [modal, setModal] = useState<'shipping' | 'setShipping' | 'billing' | null>(null)
 
-    const [selectedAddress, setSelectedAddress] = useState<Address | null>(null)
-    const [billingCheck, setBillingCheck] = useState(true)
-
-    const { shipping, billing, email } = checkoutDetails
-
-    const userAddresses: Address[] = useMemo(() => {
-        if (data?.userAddresses) {
-            const { userAddresses } = stripTypename(data)
-            return userAddresses as Address[]
-        }
-        return []
-    }, [data])
-
-    const activeAddress = useMemo(() => {
-        if (selectedAddress && userAddresses.some((item) => item.id === selectedAddress.id)) {
-            return selectedAddress
-        }
-        return userAddresses.find((item) => item.setAsDefault) ?? userAddresses[0] ?? null
-    }, [selectedAddress, userAddresses])
-
-    useEffect(() => {
-        if (billingCheck && shipping) {
-            const { id: _id, label: _label, setAsDefault: _set, ...address } = shipping
-
-            setCheckOutDetails((prev) => ({
-                ...prev,
-                billing: address,
-                email: userDetails?.email ?? email,
-            }))
-        } else if (!billingCheck) {
-            setCheckOutDetails((prev) => ({ ...prev, billing: null }))
-        }
-    }, [shipping, billingCheck, email, userDetails, setCheckOutDetails])
-
-    useEffect(() => {
-        if (!activeAddress) return
-
-        setCheckOutDetails((prev) =>
-            prev.shipping?.id === activeAddress.id ? prev : { ...prev, shipping: activeAddress },
-        )
-    }, [activeAddress, setCheckOutDetails])
-
     const changeHandler = (e: ChangeEvent<HTMLSelectElement>) => {
-        const nextAddress = userAddresses.find((address) => address.id === e.target.value)
+        const nextAddress = addresses.find((address) => address.id === e.target.value)
 
         if (nextAddress) {
-            setSelectedAddress(nextAddress)
+            setShipping(nextAddress)
         }
     }
 
@@ -98,11 +65,11 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
             <p className="font-semibold md:text-xl text-lg  mb-4">Shipping Address</p>
 
             {user && user.role === Role.CUSTOMER ? (
-                loading ? (
+                addressesLoading ? (
                     <TileLoader />
                 ) : (
                     <>
-                        {userAddresses.length > 0 && (
+                        {addresses.length > 0 && (
                             <div>
                                 <p className="font-light  text-xs  border-slate-200 mb-2">
                                     Select a shipping address
@@ -111,11 +78,11 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
                                 <select
                                     id="selectedAddress"
                                     name="selectedAddress"
-                                    value={activeAddress?.id ?? ''}
+                                    value={shipping?.id ?? ''}
                                     className="border-[1px] outline-none px-3 bg-slate-50 py-2 rounded  md:text-sm text-xs "
                                     onChange={changeHandler}
                                 >
-                                    {userAddresses.map((add: Address) => (
+                                    {addresses.map((add: Address) => (
                                         <option key={add.id} value={add.id ?? ''}>
                                             {`${add.building ? add.building + ',' : ''} ${add.street}, ${add.city}, ${add.state}, ${add.postcode}, ${add.country}`}
                                         </option>
@@ -126,7 +93,7 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
                         <br />
                         <div className="flex gap-4 items-center">
                             <span className="text-xs italic text-slate-400 font-light">
-                                {userAddresses.length > 0
+                                {addresses.length > 0
                                     ? 'Want a new shipping address'
                                     : 'Please add shipping address'}
                             </span>
@@ -215,32 +182,15 @@ const ShippingAndBilling = memo(({ setCheckOutDetails, checkoutDetails }: Props)
                 <Modal isOpen={modal !== null} close={() => setModal(null)}>
                     {modal === 'shipping' && <ShippingForm closeModal={() => setModal(null)} />}
                     {modal === 'setShipping' && (
-                        <ShippingForm
-                            closeModal={() => setModal(null)}
-                            setShipping={(shipping: Address) =>
-                                setCheckOutDetails((prev) => ({
-                                    ...prev,
-                                    shipping,
-                                }))
-                            }
-                        />
+                        <ShippingForm closeModal={() => setModal(null)} setShipping={setShipping} />
                     )}
                     {modal === 'billing' && (
-                        <BillingForm
-                            email={email || null}
-                            closeModal={() => setModal(null)}
-                            setBilling={(billing: BillingDetails) =>
-                                setCheckOutDetails((prev) => ({
-                                    ...prev,
-                                    billing,
-                                }))
-                            }
-                        />
+                        <BillingForm closeModal={() => setModal(null)} setBilling={setBilling} />
                     )}
                 </Modal>
             }
         </div>
     )
-})
+}
 
 export default ShippingAndBilling

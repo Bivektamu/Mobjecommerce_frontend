@@ -3,7 +3,7 @@ import BreadCrumbs from '../../components/layout/BreadCrumbs'
 import { useStoreDispatch } from '../../store'
 
 import { getProducts, useProduct } from '../../store/slices/productSlice'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { Product, ReviewUserOnly, Status } from '../../store/types'
 import StarIcon from '../../components/ui/StarIcon'
 import GridLoader from '../../components/ui/GridLoader'
@@ -23,7 +23,6 @@ import { Helmet } from 'react-helmet-async'
 const ProductComponent = () => {
     const params = useParams()
     const dispatch = useStoreDispatch()
-    const navigate = useNavigate()
 
     const { products, status } = useProduct()
 
@@ -43,12 +42,7 @@ const ProductComponent = () => {
     }, [products, params.slug])
 
     // redirect to 404 if product not found
-    useEffect(() => {
-        if (status === Status.FULFILLED && !productItem && products.length) {
-            navigate('/404', { replace: true })
-            return
-        }
-    }, [status, productItem, products, navigate])
+    const missingProduct = status === Status.FULFILLED && !productItem && products.length > 0
 
     const { data, refetch } = useQuery(GET_REVIEWS_BY_PRODUCT_ID, {
         variables: {
@@ -74,6 +68,8 @@ const ProductComponent = () => {
         }
         return []
     }, [data])
+
+    if (missingProduct) return <Navigate to="/404" replace />
 
     return (
         <PageWrapper>

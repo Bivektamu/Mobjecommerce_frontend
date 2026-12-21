@@ -5,6 +5,8 @@ import { Elements } from '@stripe/react-stripe-js'
 import { LiaSpinnerSolid } from 'react-icons/lia'
 
 import {
+    Address,
+    BillingDetails,
     CheckOutDetails,
     OrderInput,
     PaymentIntent,
@@ -12,30 +14,32 @@ import {
     Toast_Vairant,
     ValidateSchema,
 } from '../../store/types'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import Preloader from '../../components/ui/Preloader'
-import { useMutation } from '@apollo/client'
+import { useMutation, useQuery } from '@apollo/client'
 import PageWrapper from '../../components/ui/PageWrapper'
 import { getUser, useUser } from '../../store/slices/userSlice'
 import ShippingAndBilling from '../../components/checkout/ShippingAndBilling'
 import OrderSummary from '../../components/checkout/OrderSummary'
 import { CREATE_PAYMENT_INTENT } from '../../data/payment.graphql'
+import { GET_USER_ADDRESSES } from '../../data/query/user.query'
 import PaymentForm from '../../components/forms/PaymentForm'
 import validateForm from '../../utils/validate'
 import { Helmet } from 'react-helmet-async'
 import { addToast } from '../../store/slices/toastSlice'
 import { v4 } from 'uuid'
 import { stripePromise } from '../../lib/stripe'
+import { stripTypename } from '@apollo/client/utilities'
 
 const Checkout = () => {
     const dispatch = useStoreDispatch()
     const { user, status } = useUser()
     const { user: authUser } = useAuth()
 
-    const navigate = useNavigate()
     const location = useLocation()
     const [clientSecret, setClientSecret] = useState<string | null>(null)
     const [emailError, setEmailError] = useState<string | null>(null)
+    const [billingCheck, setBillingCheck] = useState(true)
     const [checkoutDetails, setCheckOutDetails] = useState<CheckOutDetails>({
         shipping: null,
         email: '',
@@ -46,6 +50,36 @@ const Checkout = () => {
     const newOrder: OrderInput | null = location.state?.order
         ? (location.state.order as OrderInput)
         : null
+
+    const { data: addressData, loading: addressesLoading } = useQuery(GET_USER_ADDRESSES)
+
+    const addresses = useMemo<Address[]>(() => {
+        if (!addressData?.userAddresses) return []
+        const { userAddresses } = stripTypename(addressData)
+        return userAddresses as Address[]
+    }, [addressData])
+
+    const defaultAddress = useMemo(
+        () => addresses.find((address) => address.setAsDefault) ?? addresses[0] ?? null,
+        [addresses],
+    )
+
+    const shipping = useMemo(() => {
+        const selected = checkoutDetails.shipping
+        const stillExists = selected && addresses.some((address) => address.id === selected.id)
+
+        if (selected && (stillExists || !user)) return selected
+        return defaultAddress
+    }, [addresses, checkoutDetails.shipping, defaultAddress, user])
+    const email = user?.email ?? checkoutDetails.email
+
+    const billing = useMemo<BillingDetails | null>(() => {
+        if (!billingCheck) return checkoutDetails.billing
+        if (!shipping) return null
+
+        const { id: _id, label: _label, setAsDefault: _set, ...address } = shipping
+        return address
+    }, [billingCheck, checkoutDetails.billing, shipping])
 
     const [createPaymentIntent, { loading }] = useMutation(CREATE_PAYMENT_INTENT, {
         onCompleted(data) {
@@ -88,54 +122,43 @@ const Checkout = () => {
         if (status === Status.IDLE && authUser) dispatch(getUser(authUser?.id))
     }, [status, authUser, dispatch])
 
-    useEffect(() => {
-        if (!newOrder || Object.keys(newOrder).length < 1 || newOrder.items.length < 1) {
-            return navigate('/')
-        }
-    }, [newOrder, navigate])
-
-    const { shipping, billing, email } = checkoutDetails
-
-    const disabled = useMemo(() => {
-        const contactReady = Boolean(user || email)
-
-        return loading || !shipping || !billing || !contactReady
-    }, [loading, shipping, billing, email, user])
+    const disabled = loading || !shipping || !billing || !(user || email)
 
     const clickHandler = () => {
-        if (shipping && billing && newOrder && newOrder.items.length > 0) {
-            const validateSchema: ValidateSchema<unknown>[] = [
-                {
-                    name: 'email',
-                    type: 'email',
-                    value: email,
+        if (!shipping || !billing || !newOrder || newOrder.items.length < 1) return
+
+        const validateSchema: ValidateSchema<unknown>[] = [
+            {
+                name: 'email',
+                type: 'email',
+                value: email,
+            },
+        ]
+        if (!user) {
+            const error = validateForm(validateSchema)
+            if (Object.keys(error).length > 0) return setEmailError(error.email)
+        }
+
+        if (!clientSecret) {
+            const input: PaymentIntent = {
+                items: newOrder.items,
+                shippingAddress: shipping,
+                billingAddress: billing,
+            }
+            if (email) {
+                input.email = email
+            }
+
+            createPaymentIntent({
+                variables: {
+                    input,
                 },
-            ]
-            if (!user) {
-                const error = validateForm(validateSchema)
-                if (Object.keys(error).length > 0) return setEmailError(error.email)
-            }
-
-            if (!clientSecret) {
-                const input: PaymentIntent = {
-                    items: newOrder.items,
-                    shippingAddress: shipping,
-                    billingAddress: billing,
-                }
-                if (email) {
-                    input.email = email
-                }
-
-                createPaymentIntent({
-                    variables: {
-                        input,
-                    },
-                })
-            }
+            })
         }
     }
 
-    if (!newOrder || status === Status.PENDING) return <Preloader />
+    if (!newOrder || newOrder.items.length < 1) return <Navigate to="/" replace />
+    if (status === Status.PENDING) return <Preloader />
 
     return (
         <PageWrapper>
@@ -187,8 +210,21 @@ const Checkout = () => {
                             )}
 
                             <ShippingAndBilling
-                                setCheckOutDetails={setCheckOutDetails}
-                                checkoutDetails={checkoutDetails}
+                                addresses={addresses}
+                                addressesLoading={addressesLoading}
+                                shipping={shipping}
+                                billing={billing}
+                                billingCheck={billingCheck}
+                                setShipping={(address) =>
+                                    setCheckOutDetails((prev) => ({ ...prev, shipping: address }))
+                                }
+                                setBilling={(nextBilling) =>
+                                    setCheckOutDetails((prev) => ({
+                                        ...prev,
+                                        billing: nextBilling,
+                                    }))
+                                }
+                                setBillingCheck={setBillingCheck}
                             />
 
                             {

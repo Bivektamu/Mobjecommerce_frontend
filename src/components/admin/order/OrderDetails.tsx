@@ -3,7 +3,6 @@ import getMonth from '../../../utils/getMonth'
 import { useQuery } from '@apollo/client'
 import { GET_USER } from '../../../data/query/user.query'
 import ProgressLoader from '../../ui/ProgressLoader'
-import { useEffect } from 'react'
 import useAvatar from '../../hooks/useAvatar'
 import OrderItem from './OrderItem'
 type Props = {
@@ -11,8 +10,6 @@ type Props = {
 }
 
 const OrderDetails = ({ order }: Props) => {
-    const { avatar, setAvatarEmail } = useAvatar()
-
     const { loading, data } = useQuery(GET_USER, {
         variables: {
             userId: order.userId,
@@ -21,11 +18,7 @@ const OrderDetails = ({ order }: Props) => {
 
     const user = data?.user
 
-    useEffect(() => {
-        if (user) {
-            setAvatarEmail(user.email)
-        }
-    }, [user, setAvatarEmail])
+    const { avatar } = useAvatar(user?.email)
 
     if (loading) {
         return <ProgressLoader />

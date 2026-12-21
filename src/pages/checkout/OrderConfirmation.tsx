@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import PageWrapper from '../../components/ui/PageWrapper'
 import { useQuery } from '@apollo/client'
 import { GET_ORDER_BY_PAYMENT_INTENT_ID } from '../../data/payment.graphql'
@@ -35,18 +35,6 @@ const OrderConfirmation = () => {
     )
 
     useEffect(() => {
-        if (!payment_intent_id) {
-            navigate('/404', { replace: true })
-        }
-    }, [payment_intent_id, navigate])
-
-    useEffect(() => {
-        if (redirectStatus === 'failed') {
-            navigate('/checkout/fail', { replace: true })
-        }
-    }, [redirectStatus, navigate])
-
-    useEffect(() => {
         if (payment_intent_id) {
             // Start checking every 2 seconds
             startPolling(2000)
@@ -70,16 +58,12 @@ const OrderConfirmation = () => {
         dispatch(deleteCartByCustomerId(user?.id || 'guest'))
     }, [data, stopPolling, dispatch, user, navigate])
 
-    useEffect(() => {
-        if (error) {
-            navigate('/404', { replace: true })
-        }
-    }, [error, navigate])
+    if (!payment_intent_id) return <Navigate to="/404" replace />
+    if (redirectStatus === 'failed') return <Navigate to="/checkout/fail" replace />
+    if (error) return <Navigate to="/404" replace />
 
     const orderStatus = data?.orderByPaymentIntent?.status
     const waitingForResult =
-        !payment_intent_id ||
-        redirectStatus === 'failed' ||
         orderStatus === Order_Status.FAILED ||
         loading ||
         !data ||

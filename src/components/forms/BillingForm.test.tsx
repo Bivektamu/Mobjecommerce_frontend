@@ -5,7 +5,7 @@ import BillingForm from './BillingForm'
 import { renderWithProviders } from '../../test/test-utils'
 
 const renderForm = () =>
-    renderWithProviders(<BillingForm setBilling={vi.fn()} closeModal={vi.fn()} email={null} />)
+    renderWithProviders(<BillingForm setBilling={vi.fn()} closeModal={vi.fn()} />)
 
 describe('BillingForm', () => {
     it('shows an error for each required field on an empty submit', async () => {

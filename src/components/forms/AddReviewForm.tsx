@@ -50,10 +50,11 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
 
     const [formErrors, setFormErrors] = useState<FormError>({})
 
-    const [stars, setStars] = useState<number | null>(null)
-
     const rateHandler: Dispatch<SetStateAction<number | null>> = (value) => {
-        setStars(value)
+        setFormData((prev) => ({
+            ...prev,
+            rating: typeof value === 'function' ? value(prev.rating) : value,
+        }))
         setFormErrors((prev) => (prev.rating ? { ...prev, rating: '' } : prev))
     }
 
@@ -63,19 +64,18 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
     }
     const submitHandler = (e: FormEvent) => {
         e.preventDefault()
-        const enrichedFormData = { ...formData, rating: stars }
 
         const validateSchema: ValidateSchema<unknown>[] = [
             {
                 name: 'rating',
                 type: 'number',
-                value: enrichedFormData.rating,
+                value: formData.rating,
                 msg: 'Please select rating',
             },
             {
                 name: 'review',
                 type: 'text',
-                value: enrichedFormData.review,
+                value: formData.review,
                 msg: 'Please provide review',
             },
         ]
@@ -87,7 +87,7 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
         if (!user?.id) return
         addReview({
             variables: {
-                input: { ...enrichedFormData, userId: user.id },
+                input: { ...formData, userId: user.id },
             },
         })
     }
@@ -102,7 +102,11 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
                             <p className="capitalize font-medium text-slate-600 text-sm block mb-2 w-full">
                                 Overall rating
                             </p>
-                            <RatingWidget maxStars={5} setStars={rateHandler} stars={stars} />
+                            <RatingWidget
+                                maxStars={5}
+                                setStars={rateHandler}
+                                stars={formData.rating}
+                            />
                             {formErrors.rating && (
                                 <span className="text-red-500 text-xs">{formErrors.rating}</span>
                             )}

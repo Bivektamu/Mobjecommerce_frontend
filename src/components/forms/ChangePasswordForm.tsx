@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
+import { ChangeEvent, FormEvent, useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import validateForm from '../../utils/validate'
 import { ErrorCode, FormError, Toast, Toast_Vairant, ValidateSchema } from '../../store/types'
@@ -25,26 +25,8 @@ function ChangePasswordForm() {
     const { user } = useAuth()
     const dispatch = useStoreDispatch()
 
-    const [changePasword, { error, data, loading }] = useMutation(CHANGE_PASSWORD)
-
-    const [formData, setFormData] = useState<FormData>(INIT_FORM)
-
-    const [showPass, setShowPass] = useState(false)
-    const [errors, setErrors] = useState<FormError>({} as FormError)
-
-    useEffect(() => {
-        if (error && error?.message) {
-            if (error.message === ErrorCode.INPUT_ERROR) {
-                setErrors((prev) => ({
-                    ...prev,
-                    currentPassword: 'Password is invalid. Please insert correct password.',
-                }))
-            }
-        }
-    }, [error])
-
-    useEffect(() => {
-        if (data && data?.changePassWord) {
+    const [changePasword, { loading }] = useMutation(CHANGE_PASSWORD, {
+        onCompleted: () => {
             const toast: Toast = {
                 id: uuidv4(),
                 variant: Toast_Vairant.SUCCESS,
@@ -52,8 +34,21 @@ function ChangePasswordForm() {
             }
             dispatch(addToast(toast))
             setFormData(INIT_FORM)
-        }
-    }, [data, dispatch])
+        },
+        onError: (error) => {
+            if (error.message === ErrorCode.INPUT_ERROR) {
+                setErrors((prev) => ({
+                    ...prev,
+                    currentPassword: 'Password is invalid. Please insert correct password.',
+                }))
+            }
+        },
+    })
+
+    const [formData, setFormData] = useState<FormData>(INIT_FORM)
+
+    const [showPass, setShowPass] = useState(false)
+    const [errors, setErrors] = useState<FormError>({} as FormError)
 
     const onChange = (e: ChangeEvent<HTMLInputElement>) => {
         const elementName = e.target.name

@@ -8,7 +8,7 @@ import { AiTwotoneDelete } from 'react-icons/ai'
 import { useAuth } from '../../store/slices/authSlice'
 import Modal from '../layout/Modal'
 import EditReviewForm from '../forms/EditReviewForm'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { DELETE_REVIEW } from '../../data/mutation/reviews.mutation'
 import { v4 } from 'uuid'
@@ -22,7 +22,7 @@ type Props = {
 }
 
 const ReviewTile = ({ review, refetchReview }: Props) => {
-    const { avatar, setAvatarEmail } = useAvatar()
+    const { avatar } = useAvatar(review.userId.email)
     const dispatch = useStoreDispatch()
     const { user } = useAuth()
     const [dialog, setDialog] = useState<'edit' | 'del' | null>(null)
@@ -55,11 +55,7 @@ const ReviewTile = ({ review, refetchReview }: Props) => {
         })
     }
 
-    const { firstName, lastName, email } = review.userId
-
-    useEffect(() => {
-        setAvatarEmail(email)
-    }, [email, setAvatarEmail])
+    const { firstName, lastName } = review.userId
 
     return (
         <div className="wrapper border-b pb-6 mb-6">

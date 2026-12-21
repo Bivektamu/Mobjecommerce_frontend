@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import useAvatar from '../../../hooks/useAvatar'
 import { useQuery } from '@apollo/client'
 import { GET_USER } from '../../../../data/query/user.query'
@@ -7,19 +6,13 @@ type Props = {
     id: string
 }
 const UserInfo = ({ id }: Props) => {
-    const { avatar, setAvatarEmail } = useAvatar()
-
     const { loading, data } = useQuery(GET_USER, {
         variables: {
             userId: id,
         },
     })
 
-    useEffect(() => {
-        if (data?.user) {
-            setAvatarEmail(data.user.email)
-        }
-    }, [data, setAvatarEmail])
+    const { avatar } = useAvatar(data?.user?.email)
 
     if (loading) {
         return <ProgressLoader />

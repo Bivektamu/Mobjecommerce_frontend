@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import useAvatar from './useAvatar'
@@ -6,18 +6,14 @@ import useAvatar from './useAvatar'
 type AvatarElement = ReactElement<{ alt?: string; src?: string }>
 
 describe('useAvatar', () => {
-    it('returns a placeholder element until an email is set', () => {
+    it('returns a placeholder element without an email', () => {
         const { result } = renderHook(() => useAvatar())
 
         expect((result.current.avatar as AvatarElement).type).not.toBe('img')
     })
 
-    it('returns a labelled avatar image once an email is set', () => {
-        const { result } = renderHook(() => useAvatar())
-
-        act(() => {
-            result.current.setAvatarEmail('jane@example.com')
-        })
+    it('returns a labelled avatar image for an email', () => {
+        const { result } = renderHook(() => useAvatar('jane@example.com'))
 
         const avatar = result.current.avatar as AvatarElement
 

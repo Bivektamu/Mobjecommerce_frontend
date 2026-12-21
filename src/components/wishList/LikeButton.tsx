@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client'
-import { MouseEvent, useEffect, useState } from 'react'
+import { MouseEvent, useMemo, useState } from 'react'
 import { FaHeart, FaRegHeart } from 'react-icons/fa'
 import { GET_WISH_LIST_BY_USER_ID } from '../../data/query/reviews.query'
 import { useAuth } from '../../store/slices/authSlice'
@@ -13,8 +13,7 @@ type Props = {
 }
 
 const LikeButton = ({ productId }: Props) => {
-    const [isLiked, setIsLiked] = useState(false)
-    const [products, setProducts] = useState<LikedProduct[]>([])
+    const [likedOverride, setLikedOverride] = useState<boolean | null>(null)
     const { user } = useAuth()
 
     const [addToWishList] = useMutation(ADD_TO_WISH_LIST)
@@ -25,21 +24,15 @@ const LikeButton = ({ productId }: Props) => {
         },
     })
 
-    useEffect(() => {
-        if (data && data.wishListByUserId) {
+    const products: LikedProduct[] = useMemo(() => {
+        if (data?.wishListByUserId) {
             const wishList: WishList = stripTypename(data.wishListByUserId)
-            setProducts(wishList.products)
+            return wishList.products
         }
+        return []
     }, [data])
 
-    useEffect(() => {
-        if (products.length > 0) {
-            const productAlreadyLiked = products.some((item) => item.id === productId)
-            if (productAlreadyLiked) {
-                setIsLiked(true)
-            }
-        }
-    }, [products, productId])
+    const isLiked = likedOverride ?? products.some((item) => item.id === productId)
 
     const clickHandler = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
@@ -63,7 +56,7 @@ const LikeButton = ({ productId }: Props) => {
             },
         })
 
-        setIsLiked(!isLiked)
+        setLikedOverride(!isLiked)
     }
 
     if (loading) {

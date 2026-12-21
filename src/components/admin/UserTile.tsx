@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useMemo, useState } from 'react'
+import { MouseEvent, useMemo, useState } from 'react'
 import { Toast, Toast_Vairant, User } from '../../store/types'
 import { v4 as uuidv4 } from 'uuid'
 import useAvatar from '../hooks/useAvatar'
@@ -16,14 +16,8 @@ const UserTile = ({ user, refetchUsers }: Props) => {
     const [deleteuser] = useMutation(DELETE_USER)
     const dispatch = useStoreDispatch()
 
-    const { avatar, setAvatarEmail } = useAvatar()
+    const { avatar } = useAvatar(user.email)
     const [showModal, setShowModal] = useState(false)
-
-    useEffect(() => {
-        if (user.email) {
-            setAvatarEmail(user.email)
-        }
-    }, [user.email, setAvatarEmail])
 
     const userAddress = useMemo(() => {
         if (user.address.length > 0) {
