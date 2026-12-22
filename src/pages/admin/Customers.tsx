@@ -12,11 +12,17 @@ import { useStoreDispatch } from '../../store'
 import useSearch from '../../components/hooks/useSearch'
 import { Helmet } from 'react-helmet-async'
 
+const userSearchText = (user: User) => user.firstName + user.lastName + user.email
+
 const Customers = () => {
     const dispatch = useStoreDispatch()
 
     const { data, loading, error, refetch } = useQuery(GET_USERS)
-    const { filteredData, setParams, params } = useSearch(stripTypename(data?.users))
+
+    const { filteredData, setParams, params } = useSearch(
+        stripTypename(data?.users),
+        userSearchText,
+    )
 
     if (error) {
         const newToast: Toast = {
@@ -27,7 +33,7 @@ const Customers = () => {
         dispatch(addToast(newToast))
     }
 
-    const users: User[] = filteredData as User[]
+    const users: User[] = filteredData
     if (loading) return <ProgressLoader />
 
     return (

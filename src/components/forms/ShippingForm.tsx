@@ -43,7 +43,7 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
         },
     })
 
-    const { data } = useQuery(GET_USER_ADDRESS, {
+    const { data } = useQuery<{ userAddress: Address | null }>(GET_USER_ADDRESS, {
         variables: {
             userAddressId: addressId,
         },
@@ -52,7 +52,7 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
 
     const loadedAddress = useMemo<Address | null>(() => {
         if (data?.userAddress) {
-            return stripTypename(data.userAddress) as Address
+            return stripTypename(data.userAddress)
         }
         return null
     }, [data])
@@ -60,20 +60,19 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
     const [edits, setEdits] = useState<Partial<Address>>({})
 
     const formData: Address = useMemo(
-        () =>
-            ({
-                id: addressId,
-                street: '',
-                postcode: '',
-                city: '',
-                state: '',
-                label: user ? '' : 'guest',
-                building: '',
-                country: '',
-                setAsDefault: false,
-                ...loadedAddress,
-                ...edits,
-            }) as Address,
+        () => ({
+            id: addressId ?? null,
+            street: '',
+            postcode: '',
+            city: '',
+            state: '',
+            label: user ? '' : 'guest',
+            building: '',
+            country: '',
+            setAsDefault: false,
+            ...loadedAddress,
+            ...edits,
+        }),
         [addressId, user, loadedAddress, edits],
     )
 

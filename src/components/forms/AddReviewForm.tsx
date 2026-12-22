@@ -46,7 +46,7 @@ const AddReviewForm = ({ productId, refetchReviews, closeModal }: Props) => {
         userId: user?.id ?? '',
         rating: null,
         review: '',
-    } as ReviewInput)
+    })
 
     const [formErrors, setFormErrors] = useState<FormError>({})
 

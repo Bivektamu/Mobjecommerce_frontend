@@ -44,12 +44,15 @@ const ProductComponent = () => {
     // redirect to 404 if product not found
     const missingProduct = status === Status.FULFILLED && !productItem && products.length > 0
 
-    const { data, refetch } = useQuery(GET_REVIEWS_BY_PRODUCT_ID, {
-        variables: {
-            productReviewsId: productItem?.id,
+    const { data, refetch } = useQuery<{ productReviews: ReviewUserOnly[] }>(
+        GET_REVIEWS_BY_PRODUCT_ID,
+        {
+            variables: {
+                productReviewsId: productItem?.id,
+            },
+            skip: !productItem,
         },
-        skip: !productItem,
-    })
+    )
 
     // similar products code
     const similarProducts = useMemo(() => {
@@ -62,7 +65,7 @@ const ProductComponent = () => {
 
     const reviews: ReviewUserOnly[] = useMemo(() => {
         if (data && data?.productReviews) {
-            return stripTypename(data.productReviews as ReviewUserOnly[]).sort(
+            return stripTypename(data.productReviews).sort(
                 (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
             )
         }
@@ -112,7 +115,7 @@ const ProductComponent = () => {
                                     <p className="bg-cultured text-slate-600 font-medium flex items-center gap-2 py-2 px-6 rounded-full text-xs">
                                         <StarIcon />
                                         {getAverageRating(
-                                            reviews.map((review) => review.rating) as number[],
+                                            reviews.map((review) => review.rating ?? 0),
                                         )}
                                         <span className="w-4 h-[2px] bg-slate-600"></span>
                                         {reviews.length} Reviews

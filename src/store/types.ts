@@ -308,7 +308,10 @@ export interface Order {
     createdAt: Date
 }
 
-export interface OrderInput extends Omit<Order, 'id' | 'items' | 'orderNumber' | 'createdAt'> {
+export interface OrderInput extends Omit<
+    Order,
+    'id' | 'items' | 'orderNumber' | 'createdAt' | 'shippingAddress'
+> {
     items: OrderItem[]
 }
 

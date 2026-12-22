@@ -11,12 +11,17 @@ import { addToast } from '../../store/slices/toastSlice'
 import ProgressLoader from '../../components/ui/ProgressLoader'
 import useSearch from '../../components/hooks/useSearch'
 import { Helmet } from 'react-helmet-async'
+const reviewSearchText = (review: DetailedReview) =>
+    review.userId.firstName + review.userId.lastName + review.productId.title
 
 const Reviews = () => {
     const dispatch = useStoreDispatch()
 
     const { data, loading, error, refetch } = useQuery(GET_REVIEWS)
-    const { filteredData, setParams, params } = useSearch(stripTypename(data?.reviews))
+    const { filteredData, setParams, params } = useSearch(
+        stripTypename(data?.reviews),
+        reviewSearchText,
+    )
 
     if (error) {
         const newToast: Toast = {
@@ -26,7 +31,7 @@ const Reviews = () => {
         }
         dispatch(addToast(newToast))
     }
-    const reviews: DetailedReview[] = filteredData as DetailedReview[]
+    const reviews: DetailedReview[] = filteredData
 
     if (loading) return <ProgressLoader />
     return (

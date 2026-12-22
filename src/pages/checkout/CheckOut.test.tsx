@@ -87,7 +87,6 @@ const buildOrder = (): OrderInput => ({
     subTotal: 29,
     tax: 2.9,
     total: 31.9,
-    shippingAddress: address,
 })
 
 const renderCheckout = (store: TestStore) =>

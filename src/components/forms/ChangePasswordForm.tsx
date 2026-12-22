@@ -48,7 +48,7 @@ function ChangePasswordForm() {
     const [formData, setFormData] = useState<FormData>(INIT_FORM)
 
     const [showPass, setShowPass] = useState(false)
-    const [errors, setErrors] = useState<FormError>({} as FormError)
+    const [errors, setErrors] = useState<FormError>({})
 
     const onChange = (e: ChangeEvent<HTMLInputElement>) => {
         const elementName = e.target.name

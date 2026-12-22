@@ -86,10 +86,11 @@ const AddProduct = () => {
                 const reader = new FileReader()
 
                 reader.onload = () => {
-                    if (reader.result) {
+                    const readerResult = reader.result
+                    if (typeof readerResult === 'string') {
                         const newPreview: PrviewImage = {
                             id: productImg._id,
-                            src: reader.result as string,
+                            src: readerResult,
                         }
                         previews.push(newPreview)
                         if (previews.length === imgs.length) {
@@ -97,7 +98,8 @@ const AddProduct = () => {
                         }
                     }
                 }
-                reader.readAsDataURL(productImg.img as File)
+                const prdouctImage = productImg.img
+                reader.readAsDataURL(prdouctImage)
             })
         } else {
             setImagePreviews([])
@@ -114,29 +116,30 @@ const AddProduct = () => {
 
         let val: string | string[] | ProductImageInput[] | boolean | number
 
-        if (e.target.type === 'file') {
-            const event = e.target as HTMLInputElement
-            const files: FileList = event.files as FileList
-            val = [...imgs] as ProductImageInput[]
-            for (let i = 0; i < files!.length; i++) {
-                const maxSize = MAX_FILE_SIZE * 1024 * 1024
-                if (files[i].size > maxSize) {
-                    const newToast: Toast = {
-                        id: v4(),
-                        variant: Toast_Vairant.WARNING,
-                        msg: `Please upload image less than ${MAX_FILE_SIZE} MB`,
+        if (e.target.type === 'file' && e.target instanceof HTMLInputElement) {
+            const files = e.target.files
+            val = [...imgs]
+            if (files) {
+                for (let i = 0; i < files!.length; i++) {
+                    const maxSize = MAX_FILE_SIZE * 1024 * 1024
+                    if (files[i].size > maxSize) {
+                        const newToast: Toast = {
+                            id: v4(),
+                            variant: Toast_Vairant.WARNING,
+                            msg: `Please upload image less than ${MAX_FILE_SIZE} MB`,
+                        }
+                        dispatch(addToast(newToast))
+                    } else {
+                        const file: ProductImageInput = {
+                            _id: v4(),
+                            img: files![i],
+                        }
+                        val.push(file)
                     }
-                    dispatch(addToast(newToast))
-                } else {
-                    const file: ProductImageInput = {
-                        _id: v4(),
-                        img: files![i],
-                    }
-                    val.push(file)
                 }
             }
-        } else if (e.target.type === 'checkbox') {
-            const event = e.target as HTMLInputElement
+        } else if (e.target instanceof HTMLInputElement && e.target.type === 'checkbox') {
+            const event = e.target
 
             if (event.checked) {
                 if (event.name === 'colors') {
@@ -175,7 +178,7 @@ const AddProduct = () => {
                 [e.target.name]: val,
             }
         } else if (e.target.name === 'title') {
-            let newSlug: string = val as string
+            let newSlug: string = String(val)
             newSlug = newSlug.replace(/\s+/g, '-')
             updateData.slug = newSlug.toLowerCase()
         }

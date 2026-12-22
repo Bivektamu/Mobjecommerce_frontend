@@ -11,13 +11,14 @@ import ProgressLoader from '../../components/ui/ProgressLoader'
 import ProductTile from '../../components/admin/ProductTile'
 import useSearch from '../../components/hooks/useSearch'
 import { Helmet } from 'react-helmet-async'
+const productSearchText = (product: Product) => product.title
 
 const Products = () => {
     const dispatch = useStoreDispatch()
 
     const { products, status, action, error } = useProduct()
 
-    const { filteredData, setParams, params } = useSearch(products)
+    const { filteredData, setParams, params } = useSearch(products, productSearchText)
 
     useEffect(() => {
         if (status === Status.IDLE) {
@@ -30,7 +31,7 @@ const Products = () => {
             return
         }
 
-        let variant: Toast_Vairant = '' as Toast_Vairant,
+        let variant: Toast_Vairant | null = null,
             msg = ''
         switch (action) {
             case Action.EDIT:
@@ -131,7 +132,7 @@ const Products = () => {
 
             <div className="w-full bg-regal-white lg:bg-whtie  xl:pt-0 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 gap-4 xl:gap-0">
                 {filteredData && filteredData.length > 0 ? (
-                    (filteredData as Product[]).map((product) => (
+                    filteredData.map((product) => (
                         <ProductTile key={product.id} product={product} />
                     ))
                 ) : (

@@ -36,7 +36,7 @@ export const RatingWidget = ({ maxStars, setStars, stars }: Props) => {
                                 }}
                                 className="cursor-pointer w-6"
                                 color={
-                                    ratingValue <= (hoverRating || (stars as number))
+                                    ratingValue <= (hoverRating || (stars ?? 0))
                                         ? '#5C5F6A'
                                         : '#e4e5e9'
                                 }

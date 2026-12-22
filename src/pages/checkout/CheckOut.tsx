@@ -31,6 +31,22 @@ import { v4 } from 'uuid'
 import { stripePromise } from '../../lib/stripe'
 import { stripTypename } from '@apollo/client/utilities'
 
+const isOrderInput = (value: unknown): value is OrderInput => {
+    if (typeof value !== 'object' || value == null) return false
+    return (
+        'userId' in value &&
+        typeof value.userId === 'string' &&
+        'items' in value &&
+        Array.isArray(value.items) &&
+        'subTotal' in value &&
+        typeof value.subTotal === 'number' &&
+        'tax' in value &&
+        typeof value.tax === 'number' &&
+        'total' in value &&
+        typeof value.total === 'number'
+    )
+}
+
 const Checkout = () => {
     const dispatch = useStoreDispatch()
     const { user, status } = useUser()
@@ -47,16 +63,18 @@ const Checkout = () => {
         items: [],
     })
 
-    const newOrder: OrderInput | null = location.state?.order
-        ? (location.state.order as OrderInput)
-        : null
+    const orderFromRouter: unknown = location.state?.order
 
-    const { data: addressData, loading: addressesLoading } = useQuery(GET_USER_ADDRESSES)
+    const newOrder: OrderInput | null = isOrderInput(orderFromRouter) ? orderFromRouter : null
+
+    const { data: addressData, loading: addressesLoading } = useQuery<{
+        userAddresses: Address[]
+    }>(GET_USER_ADDRESSES)
 
     const addresses = useMemo<Address[]>(() => {
         if (!addressData?.userAddresses) return []
         const { userAddresses } = stripTypename(addressData)
-        return userAddresses as Address[]
+        return userAddresses
     }, [addressData])
 
     const defaultAddress = useMemo(

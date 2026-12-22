@@ -6,13 +6,12 @@ import { upDateCart, useCart } from '../store/slices/cartSlice'
 import {
     Order_Status,
     Status,
-    OrderInput,
     OrderItem,
     Colour,
     Size,
-    Address,
     Cart as CartItemType,
     Role,
+    OrderInput,
 } from '../store/types'
 import CartItem from '../components/CartItem'
 import SquareLoader from '../components/ui/SquareLoader'
@@ -23,6 +22,13 @@ import PageWrapper from '../components/ui/PageWrapper'
 import { Helmet } from 'react-helmet-async'
 
 const TAX_RATE: number = 0.1
+
+const hasSelectedCartOptions = (
+    item: CartItemType,
+): item is CartItemType & {
+    color: Colour
+    size: Size
+} => item.color !== null && item.size !== null
 
 const Cart = () => {
     const location = useLocation()
@@ -49,8 +55,8 @@ const Cart = () => {
                     mapCart.set(item.id, { ...item })
                 }
                 for (const item of guestCartItems) {
-                    if (mapCart.has(item.id)) {
-                        const itemInMap = mapCart.get(item.id) as CartItemType
+                    const itemInMap = mapCart.get(item.id)
+                    if (itemInMap) {
                         mapCart.set(item.id, {
                             ...item,
                             quantity: itemInMap.quantity + item.quantity,
@@ -80,18 +86,19 @@ const Cart = () => {
     }, [carts, user])
 
     const newOrder: OrderInput | null = useMemo(() => {
-        if (userCart.length > 0) {
-            const subTotal = userCart.reduce(
-                (sum, item) => (sum += (item.price as number) * item.quantity),
+        const orderable = userCart.filter(hasSelectedCartOptions)
+        if (orderable.length > 0) {
+            const subTotal = orderable.reduce(
+                (sum, item) => (sum += (item.price ?? 0) * item.quantity),
                 0,
             )
             const tax = parseFloat((subTotal * TAX_RATE).toFixed(2))
 
-            const items: OrderItem[] = userCart.map((item) => ({
+            const items: OrderItem[] = orderable.map((item) => ({
                 productId: item.productId,
-                color: item.color as Colour,
+                color: item.color,
                 quantity: item.quantity,
-                size: item.size as Size,
+                size: item.size,
             }))
 
             const order: OrderInput = {
@@ -101,7 +108,6 @@ const Cart = () => {
                 subTotal: subTotal,
                 tax: tax,
                 total: parseFloat((subTotal + tax).toFixed(2)),
-                shippingAddress: {} as Address,
             }
 
             return order

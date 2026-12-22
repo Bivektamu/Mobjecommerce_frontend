@@ -7,12 +7,14 @@ import ProgressLoader from '../../components/ui/ProgressLoader'
 import useSearch from '../../components/hooks/useSearch'
 import { IoIosSearch } from 'react-icons/io'
 import { Helmet } from 'react-helmet-async'
+const orderSearchText = (order: Order) => String(order.orderNumber)
 
 const Orders = () => {
     const { data, loading, refetch } = useQuery(GET_ORDERS)
 
     const orders = stripTypename(data?.orders)
-    const { filteredData, setParams, params } = useSearch(orders)
+
+    const { filteredData, setParams, params } = useSearch(orders, orderSearchText)
 
     if (loading) {
         return <ProgressLoader />
@@ -59,7 +61,7 @@ const Orders = () => {
             ) : (
                 <div className="w-full grid grid-cols-1 gap-y-4 lg:gap-y-0 bg-regal-white">
                     {filteredData.length > 0 ? (
-                        (filteredData as Order[]).map((order: Order) => (
+                        filteredData.map((order) => (
                             <OrderTile key={order.id} order={order} refetchOrders={refetch} />
                         ))
                     ) : (

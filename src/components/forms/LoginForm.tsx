@@ -25,7 +25,7 @@ const LoginForm = () => {
         email: '',
         password: '',
     })
-    const [errors, setErrors] = useState<FormError>({} as FormError)
+    const [errors, setErrors] = useState<FormError>({})
 
     const { email, password } = formData
 

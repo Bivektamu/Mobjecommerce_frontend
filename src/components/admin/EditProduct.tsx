@@ -33,7 +33,7 @@ const EditProduct = () => {
     const params = useParams()
     const { products, status, action } = useProduct()
 
-    const [formData, setFormData] = useState<ProductEditInput>({} as ProductEditInput)
+    const [formData, setFormData] = useState<ProductEditInput | null>(null)
 
     useEffect(() => {
         if (status === Status.IDLE) dispatch(getProducts())
@@ -41,53 +41,37 @@ const EditProduct = () => {
 
     useEffect(() => {
         if (products.length > 0) {
-            const product = products?.filter((pro) => pro.slug === params.slug)
-            if (product.length < 1) {
-                navigate('/404')
+            const product = products.find((pro) => pro.slug === params.slug)
+            if (!product) {
+                return navigate('/404')
             }
+            const { imgs, ...rest } = product
 
-            let tempProduct: ProductEditInput = {} as ProductEditInput
+            const tempProduct: ProductEditInput = { ...rest, newImgs: [], oldImgs: imgs }
 
-            const { imgs, ...rest } = product[0]
-
-            tempProduct = { ...rest, newImgs: [], oldImgs: imgs }
-
-            setFormData(tempProduct as ProductEditInput)
+            setFormData(tempProduct)
         }
     }, [products, params.slug, navigate])
 
     const [formErrors, setFormErrors] = useState<FormError>({})
     const [imgPreviews, setImagePreviews] = useState<PreviewImage[]>([])
 
-    const {
-        title,
-        sku,
-        price,
-        oldImgs,
-        newImgs,
-        slug,
-        colors,
-        stockStatus,
-        sizes,
-        quantity,
-        description,
-        category,
-        featured,
-    } = formData
+    const pendingImgs = formData?.newImgs
 
     useEffect(() => {
-        if (newImgs?.length > 0) {
+        if (pendingImgs && pendingImgs?.length > 0) {
             const previews: PreviewImage[] = []
-            newImgs.map((img) => {
+            pendingImgs.map((img) => {
                 const reader = new FileReader()
                 reader.onload = () => {
-                    if (reader.result) {
+                    const readResult = reader.result
+                    if (readResult && typeof readResult === 'string') {
                         const previewImg: PreviewImage = {
                             id: img._id,
-                            src: reader.result as string,
+                            src: readResult,
                         }
                         previews.push(previewImg)
-                        if (previews.length === newImgs.length) {
+                        if (previews.length === pendingImgs.length) {
                             setImagePreviews([...previews])
                         }
                     }
@@ -97,7 +81,7 @@ const EditProduct = () => {
         } else {
             setImagePreviews([])
         }
-    }, [newImgs])
+    }, [pendingImgs])
 
     // /////////////////////////////////
 
@@ -111,19 +95,21 @@ const EditProduct = () => {
 
         let val: string | string[] | ProductImageInput[] | boolean | number
 
-        if (e.target.type === 'file') {
-            const event = e.target as HTMLInputElement
-            const files: FileList = event.files as FileList
-            val = [...newImgs] as ProductImageInput[]
-            for (let i = 0; i < files!.length; i++) {
-                const file: ProductImageInput = {
-                    img: files![i],
-                    _id: v4(),
+        if (e.target.type === 'file' && e.target instanceof HTMLInputElement) {
+            const event = e.target
+            const eventFiles = event.files
+            const files: FileList | null = eventFiles ?? null
+            val = [...newImgs]
+            if (files)
+                for (let i = 0; i < files!.length; i++) {
+                    const file: ProductImageInput = {
+                        img: files[i],
+                        _id: v4(),
+                    }
+                    val.push(file)
                 }
-                val.push(file)
-            }
-        } else if (e.target.type === 'checkbox') {
-            const event = e.target as HTMLInputElement
+        } else if (e.target.type === 'checkbox' && e.target instanceof HTMLInputElement) {
+            const event = e.target
 
             if (event.checked) {
                 if (event.name === 'colors') {
@@ -163,16 +149,19 @@ const EditProduct = () => {
             [e.target.name]: val,
         }
 
-        if (e.target.name === 'title') {
-            let newSlug: string = val as string
+        if (e.target.name === 'title' && typeof val === 'string') {
+            let newSlug: string = val
             newSlug = newSlug.replaceAll(' ', '-')
             updateData.slug = newSlug.toLowerCase()
         }
 
-        setFormData((prev) => ({
-            ...prev,
-            ...updateData,
-        }))
+        setFormData((prev) => {
+            if (!prev) return prev
+            return {
+                ...prev,
+                ...updateData,
+            }
+        })
     }
 
     const previewHandler = (e: MouseEvent<HTMLButtonElement>, id: string) => {
@@ -181,14 +170,16 @@ const EditProduct = () => {
         const updateImgs = [...newImgs]
         const index = updateImgs.findIndex((img) => img._id === id)
         updateImgs.splice(index, 1)
-        setFormData((prev) => ({ ...prev, newImgs: [...updateImgs] }))
+        setFormData((prev) => (prev ? { ...prev, newImgs: [...updateImgs] } : prev))
     }
 
     const deleteHandlerForOldImgs = (e: MouseEvent<HTMLButtonElement>, id: string) => {
         e.preventDefault()
         e.stopPropagation()
 
-        setFormData((prev) => ({ ...prev, oldImgs: [...oldImgs.filter((img) => img.id !== id)] }))
+        setFormData((prev) =>
+            prev ? { ...prev, oldImgs: [...oldImgs.filter((img) => img.id !== id)] } : prev,
+        )
     }
 
     const submitHandler = (e: FormEvent) => {
@@ -257,13 +248,29 @@ const EditProduct = () => {
         if (Object.keys(errors).length > 0) {
             setFormErrors({ ...errors })
         } else {
-            dispatch(editProduct(formData))
+            formData && dispatch(editProduct(formData))
         }
     }
 
-    if (Object.keys(formData).length < 1) {
+    if (!formData) {
         return <ProgressLoader />
     }
+
+    const {
+        title,
+        sku,
+        price,
+        oldImgs,
+        newImgs,
+        slug,
+        colors,
+        stockStatus,
+        sizes,
+        quantity,
+        description,
+        category,
+        featured,
+    } = formData
 
     if (status === Status.FULFILLED && action === Action.EDIT) {
         return <Navigate to="/admin/products" />
@@ -524,7 +531,7 @@ const EditProduct = () => {
                                             ))}
 
                                     {imgPreviews.map((img: PreviewImage) => (
-                                        <div key={img.id as unknown as string} className="relative">
+                                        <div key={img.id} className="relative">
                                             <img
                                                 className="w-14 h-14 object-cover"
                                                 src={img.src}

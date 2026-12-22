@@ -3,7 +3,6 @@ import { RatingWidget } from '../ui/RatingWidget'
 import {
     EditReviewInput,
     FormError,
-    Review,
     ReviewUserOnly,
     Toast,
     Toast_Vairant,
@@ -50,7 +49,7 @@ const EditReviewForm = ({ review, closeModal, refetchReview }: Props) => {
         id: review.id,
         rating: review.rating,
         review: review.review,
-    } as Review)
+    })
 
     const [formErrors, setFormErrors] = useState<FormError>({})
 
