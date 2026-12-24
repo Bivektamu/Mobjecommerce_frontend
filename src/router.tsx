@@ -7,6 +7,7 @@ import Preloader from './components/ui/Preloader'
 import Contact from './pages/Contact'
 import PrivateRoute from './pages/Private'
 import { Role } from './store/types'
+import RouteError from './components/layout/RouteError'
 const DashBoard = lazy(() => import('./pages/admin/DashBoard'))
 const Products = lazy(() => import('./pages/admin/Products'))
 const SignIn = lazy(() => import('./pages/admin/SignIn'))
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
                 <Layout />
             </Suspense>
         ),
+        errorElement: <RouteError />,
         children: [
             {
                 path: '/',
