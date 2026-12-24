@@ -1,16 +1,16 @@
 import { lazy, Suspense } from 'react'
-const Header = lazy(() => import('../components/layout/Header'))
+const Header = lazy(() => import('./Header'))
 
-import Footer from '../components/layout/Footer'
+import Footer from './Footer'
 import { Outlet, useLocation } from 'react-router-dom'
-import { useToasts } from '../store/slices/toastSlice'
-import ToastComponent from '../components/ui/Toast'
+import { useToasts } from '../../store/slices/toastSlice'
+import ToastComponent from '../ui/Toast'
 import { AnimatePresence, motion } from 'framer-motion'
 
-import NewsLetter from '../components/layout/NewsLetter'
-import useResetScroll from '../hooks/useResetScroll'
-import useGTMPageView from '../hooks/useGTMPageViews.ts'
-import Preloader from '../components/ui/Preloader.tsx'
+import NewsLetter from './NewsLetter'
+import useResetScroll from '../../hooks/useResetScroll'
+import useGTMPageView from '../../hooks/useGTMPageViews'
+import Preloader from '../ui/Preloader'
 
 const Layout = () => {
     useGTMPageView()
