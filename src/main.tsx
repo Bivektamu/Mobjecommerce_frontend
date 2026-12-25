@@ -8,11 +8,13 @@ import { ApolloProvider } from '@apollo/client'
 import client from './data/client.ts'
 import { HelmetProvider } from 'react-helmet-async'
 
-const tagManagerArgs = {
-    gtmId: import.meta.env.VITE_GTM_ID,
-}
+const tagManagerArgs = import.meta.env.VITE_GTM_ID
+    ? {
+          gtmId: import.meta.env.VITE_GTM_ID,
+      }
+    : null
 
-TagManager.initialize(tagManagerArgs)
+tagManagerArgs && TagManager.initialize(tagManagerArgs)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <Provider store={Store}>
