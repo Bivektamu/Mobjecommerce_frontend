@@ -4,13 +4,7 @@ import { screen } from '@testing-library/react'
 import MobjePieChart from './MobjePieChart'
 import { GET_ORDERS_BY_CATEGORY } from '../../../data/query/analytics.query'
 import { renderWithProviders } from '../../../test/test-utils'
-
-const { useQueryMock } = vi.hoisted(() => ({ useQueryMock: vi.fn() }))
-
-vi.mock('@apollo/client', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@apollo/client')>()
-    return { ...actual, useQuery: useQueryMock }
-})
+import { useQueryMock } from '../../../test/apolloClientMock'
 
 vi.mock('recharts', async () => {
     const { createElement } = await import('react')

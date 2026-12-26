@@ -4,22 +4,8 @@ import { Provider } from 'react-redux'
 import { HelmetProvider } from 'react-helmet-async'
 import ShippingForm from './ShippingForm'
 import { createTestStore } from '../../test/test-utils'
+import { useMutationMock, useQueryMock } from '../../test/apolloClientMock'
 import { Address, Status, User } from '../../store/types'
-
-const { useQueryMock, useMutationMock, updateAddressMock } = vi.hoisted(() => ({
-    useQueryMock: vi.fn(),
-    useMutationMock: vi.fn(),
-    updateAddressMock: vi.fn(),
-}))
-
-vi.mock('@apollo/client', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@apollo/client')>()
-    return {
-        ...actual,
-        useQuery: useQueryMock,
-        useMutation: useMutationMock,
-    }
-})
 
 const customer: User = {
     id: 'u1',
@@ -74,12 +60,13 @@ const fillAddress = (withLabel: boolean) => {
 
 describe('ShippingForm', () => {
     beforeEach(() => {
-        useMutationMock.mockReturnValue([updateAddressMock, { loading: false }])
         useQueryMock.mockReturnValue({ data: undefined, loading: false })
     })
 
     it('creates a first address for an authenticated customer', () => {
         const closeModal = vi.fn()
+        const updateAddressMock = vi.fn()
+        useMutationMock.mockReturnValue([updateAddressMock, { loading: false }])
         renderForm({ closeModal })
         fillAddress(true)
         fireEvent.click(screen.getByRole('button', { name: /submit/i }))
@@ -103,6 +90,8 @@ describe('ShippingForm', () => {
 
     it('keeps guest checkout on the local setShipping path', () => {
         const setShipping = vi.fn()
+        const updateAddressMock = vi.fn()
+        useMutationMock.mockReturnValue([updateAddressMock, { loading: false }])
         renderForm({ user: null, setShipping })
         fillAddress(false)
         fireEvent.click(screen.getByRole('button', { name: /submit/i }))

@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import CheckOut from './CheckOut'
 import { createTestStore, customerAuth, TestStore } from '../../test/test-utils'
+import { useMutationMock, useQueryMock } from '../../test/apolloClientMock'
 import {
     Address,
     Colour,
@@ -17,20 +18,9 @@ import {
     User,
 } from '../../store/types'
 
-const { useQueryMock, useMutationMock, elementsOptionsMock } = vi.hoisted(() => ({
-    useQueryMock: vi.fn(),
-    useMutationMock: vi.fn(),
+const { elementsOptionsMock } = vi.hoisted(() => ({
     elementsOptionsMock: [] as unknown[],
 }))
-
-vi.mock('@apollo/client', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@apollo/client')>()
-    return {
-        ...actual,
-        useQuery: useQueryMock,
-        useMutation: useMutationMock,
-    }
-})
 
 vi.mock('@stripe/react-stripe-js', async () => {
     const React = await import('react')

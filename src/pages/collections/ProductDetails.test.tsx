@@ -5,22 +5,9 @@ import { HelmetProvider } from 'react-helmet-async'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ProductDetails from './ProductDetails'
 import { createTestStore, guestAuth, sampleCartItem, sampleProduct } from '../../test/test-utils'
+import { useMutationMock, useQueryMock } from '../../test/apolloClientMock'
 import { Colour, Size, Status } from '../../store/types'
 import type { RootState } from '../../store/types'
-
-const { useQueryMock, useMutationMock } = vi.hoisted(() => ({
-    useQueryMock: vi.fn(),
-    useMutationMock: vi.fn(),
-}))
-
-vi.mock('@apollo/client', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@apollo/client')>()
-    return {
-        ...actual,
-        useQuery: useQueryMock,
-        useMutation: useMutationMock,
-    }
-})
 
 const product = sampleProduct({ description: 'A comfortable cotton t shirt.' })
 

@@ -3,14 +3,8 @@ import { Route, Routes } from 'react-router-dom'
 import { screen } from '@testing-library/react'
 import OrderConfirmation from './OrderConfirmation'
 import { renderWithProviders, sampleCartItem } from '../../test/test-utils'
+import { useQueryMock } from '../../test/apolloClientMock'
 import { Colour, Order_Status, RootState, Size } from '../../store/types'
-
-const { useQueryMock } = vi.hoisted(() => ({ useQueryMock: vi.fn() }))
-
-vi.mock('@apollo/client', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@apollo/client')>()
-    return { ...actual, useQuery: useQueryMock }
-})
 
 const order = (status: Order_Status) => ({
     id: 'o1',
