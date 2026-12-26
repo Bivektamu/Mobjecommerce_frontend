@@ -105,6 +105,12 @@ const userSlice = createSlice({
         resetUserAction: (state: UserSlice) => {
             state.action = null
         },
+        resetUser: (state: UserSlice) => {
+            state.user = null
+            state.action = null
+            state.error = null
+            state.status = Status.IDLE
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -142,6 +148,6 @@ const userSlice = createSlice({
             })
     },
 })
-export const { resetUserAction } = userSlice.actions
+export const { resetUserAction, resetUser } = userSlice.actions
 export const useUser = () => useSelector((state: RootState) => state.user)
 export default userSlice.reducer

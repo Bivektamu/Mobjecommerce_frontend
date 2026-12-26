@@ -18,6 +18,7 @@ import {
 } from './slices/cartSlice'
 import { setAccessToken } from '../auth/tokenManager'
 import client from '../data/client'
+import { resetUser } from './slices/userSlice'
 
 /**
  * The single place where external writes happen. Reducers stay pure and every
@@ -28,8 +29,10 @@ export const createAppListenerMiddleware = () => {
 
     listener.startListening({
         matcher: isAnyOf(loginAdmin.fulfilled, logInUser.fulfilled, logInGoogleUser.fulfilled),
-        effect: (action) => {
+        effect: (action, listenerApi) => {
             const payload = action.payload as AuthStatusResponse
+            client.cache.reset()
+            listenerApi.dispatch(resetUser())
             setAccessToken(payload.accessToken ?? null)
         },
     })
@@ -43,8 +46,10 @@ export const createAppListenerMiddleware = () => {
             logOutUser.rejected,
             getAuthStatus.rejected,
         ),
-        effect: () => {
+        effect: (_, listenerApi) => {
             setAccessToken(null)
+            client.cache.reset()
+            listenerApi.dispatch(resetUser())
         },
     })
 
@@ -64,9 +69,10 @@ export const createAppListenerMiddleware = () => {
 
     listener.startListening({
         actionCreator: sessionExpired,
-        effect: () => {
+        effect: (_, listenerApi) => {
             setAccessToken(null)
             client.cache.reset()
+            listenerApi.dispatch(resetUser())
         },
     })
 
