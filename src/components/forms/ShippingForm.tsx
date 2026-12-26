@@ -155,13 +155,13 @@ const ShippingForm = ({ addressId, closeModal, setShipping }: Props) => {
             return setFormErrors((prev) => ({ ...prev, ...errors }))
         }
 
-        if (addressId)
+        if (user)
             updateAddressById({
                 variables: {
                     input: formData,
                 },
             })
-        else setShipping?.({ ...formData })
+        else if (setShipping) setShipping?.({ ...formData })
 
         closeModal()
     }
